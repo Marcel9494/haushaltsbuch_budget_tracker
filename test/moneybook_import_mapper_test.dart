@@ -1,5 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:haushaltsbuch_budget_tracker/core/utils/date_helper.dart';
+import 'package:haushaltsbuch_budget_tracker/core/utils/feature_access_helper.dart';
 import 'package:haushaltsbuch_budget_tracker/core/utils/moneybook_import_mapper.dart';
 import 'package:haushaltsbuch_budget_tracker/core/utils/moneybook_value_parser.dart';
 import 'package:haushaltsbuch_budget_tracker/data/enums/account_type.dart';
@@ -139,20 +140,55 @@ void main() {
   });
 
   group('Importplan erstellen', () {
-    test('Konten werden übernommen oder wiederverwendet', () {
+    test('Neue Konten übernehmen den Moneybook-Kontostand', () {
       final MoneybookImportPlan plan = buildPlan(
         accountRows: [
           {'id': 1, 'type': 'bargeld', 'name': 'Geldbeutel', 'amount': -826.7152763157814, 'currency': '€'},
-          {'id': 2, 'type': 'konto', 'name': 'Girokonto', 'amount': 120.0, 'currency': '€'},
+          {'id': 2, 'type': 'karte', 'name': 'Kreditkarte', 'amount': 0.0, 'currency': '€'},
         ],
-        existingData: const ExistingImportData(accountIdsByName: {'girokonto': 'existing-account'}),
       );
 
-      expect(plan.newAccounts.length, 1);
+      expect(plan.newAccounts.length, 2);
       expect(plan.newAccounts.first.name, 'Geldbeutel');
       expect(plan.newAccounts.first.accountType, AccountType.cash);
       expect(plan.newAccounts.first.balance, -826.72);
-      expect(plan.reusedAccounts, 1);
+      expect(plan.newAccounts[1].balance, 0.0);
+      expect(plan.accountBalanceChanges, isEmpty);
+    });
+
+    test('Bei vorhandenen Konten (z.B. aus dem Onboarding) wird der Moneybook-Kontostand addiert', () {
+      final MoneybookImportPlan plan = buildPlan(
+        accountRows: [
+          {'id': 1, 'type': 'bargeld', 'name': 'Geldbeutel', 'amount': -826.7152763157814, 'currency': '€'},
+          {'id': 2, 'type': 'konto', 'name': 'Girokonto', 'amount': 0.0, 'currency': '€'},
+          {'id': 3, 'type': 'karte', 'name': 'Kreditkarte', 'amount': 0.0, 'currency': '€'},
+        ],
+        existingData: const ExistingImportData(
+          accountIdsByName: {'geldbeutel': 'existing-geldbeutel', 'girokonto': 'existing-girokonto'},
+        ),
+        bookingRows: [
+          booking(fromAccount: 'Geldbeutel'),
+        ],
+      );
+
+      expect(plan.reusedAccounts, 2);
+      expect(plan.newAccounts.map((account) => account.name), ['Kreditkarte']);
+      // Konten mit Kontostand 0 brauchen keine Änderung.
+      expect(plan.accountBalanceChanges.length, 1);
+      expect(plan.accountBalanceChanges.first.accountId, 'existing-geldbeutel');
+      expect(plan.accountBalanceChanges.first.amount, -826.72);
+      expect(plan.bookings.first.debitAccountId, 'existing-geldbeutel');
+    });
+
+    test('Nur Kontostand-Änderungen sind auch etwas zum Importieren', () {
+      final MoneybookImportPlan plan = buildPlan(
+        accountRows: [
+          {'id': 1, 'type': 'bargeld', 'name': 'Geldbeutel', 'amount': 50.0, 'currency': '€'},
+        ],
+        existingData: const ExistingImportData(accountIdsByName: {'geldbeutel': 'existing-geldbeutel'}),
+      );
+
+      expect(plan.hasNothingToImport, isFalse);
     });
 
     test('Serienbuchungen erhalten eine gemeinsame repetition_id', () {
@@ -298,6 +334,21 @@ void main() {
 
     test('Leere Sicherung ergibt nichts zum Importieren', () {
       expect(buildPlan().hasNothingToImport, isTrue);
+    });
+  });
+
+  group('Freischaltung des Moneybook Imports', () {
+    const String allowedUserIds = 'aaaaaaaa-1111-2222-3333-444444444444, BBBBBBBB-5555-6666-7777-888888888888';
+
+    test('Nur freigeschaltete Benutzer sehen den Import', () {
+      expect(isMoneybookImportEnabled('aaaaaaaa-1111-2222-3333-444444444444', allowedUserIds: allowedUserIds), isTrue);
+      expect(isMoneybookImportEnabled('bbbbbbbb-5555-6666-7777-888888888888', allowedUserIds: allowedUserIds), isTrue);
+      expect(isMoneybookImportEnabled('cccccccc-0000-0000-0000-000000000000', allowedUserIds: allowedUserIds), isFalse);
+      expect(isMoneybookImportEnabled(null, allowedUserIds: allowedUserIds), isFalse);
+    });
+
+    test('Ohne konfigurierte Ids ist der Import ausgeblendet', () {
+      expect(isMoneybookImportEnabled('aaaaaaaa-1111-2222-3333-444444444444', allowedUserIds: ''), isFalse);
     });
   });
 }

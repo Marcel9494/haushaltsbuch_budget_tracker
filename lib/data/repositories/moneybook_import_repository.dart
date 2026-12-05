@@ -1,7 +1,9 @@
 import 'package:supabase_flutter/supabase_flutter.dart';
 
 import '../../core/utils/date_helper.dart';
+import '../../core/utils/moneybook_import_mapper.dart';
 import '../enums/goal_state_type.dart';
+import '../helper_models/account_balance_change.dart';
 import '../helper_models/existing_import_data.dart';
 import '../helper_models/moneybook_import_plan.dart';
 
@@ -12,6 +14,9 @@ class MoneybookImportRepository {
   static const int _insertChunkSize = 500;
   // Ids werden beim Löschen in der URL übertragen, daher kleinere Pakete.
   static const int _deleteChunkSize = 100;
+
+  // Id des angemeldeten Benutzers, z.B. um zu prüfen, ob der Import für ihn freigeschaltet ist.
+  String? loadCurrentUserId() => Supabase.instance.client.auth.currentUser?.id;
 
   Future<ExistingImportData> loadExistingData() async {
     final SupabaseClient supabase = Supabase.instance.client;
@@ -25,14 +30,18 @@ class MoneybookImportRepository {
     );
   }
 
-  // Speichert alle Datensätze des Plans. Schlägt ein Schritt fehl, werden die bereits
-  // gespeicherten Datensätze wieder gelöscht, damit kein halber Import zurückbleibt.
+  // Speichert alle Datensätze des Plans. Schlägt ein Schritt fehl, werden die bereits gespeicherten
+  // Datensätze wieder gelöscht und geänderte Kontostände zurückgesetzt, damit kein halber Import zurückbleibt.
   Future<void> importPlan(MoneybookImportPlan plan) async {
     final SupabaseClient supabase = Supabase.instance.client;
     final String userId = supabase.auth.currentUser!.id;
     final Map<String, List<String>> insertedIds = {};
+    final List<AccountBalanceChange> appliedBalanceChanges = [];
 
     // Reihenfolge wegen der Fremdschlüssel: erst Konten, Kategorien und Ziele, dann Budgets und Buchungen.
+    // Die Kontostände vorhandener Konten werden vor dem Speichern der Buchungen angepasst. So bucht die
+    // stündliche Funktion execute_pending_bookings noch keine importierten Buchungen auf diese Konten,
+    // während ihre Kontostände geändert werden.
     try {
       await _insertRows(
         supabase,
@@ -60,6 +69,10 @@ class MoneybookImportRepository {
             .toList(),
         insertedIds,
       );
+      for (final AccountBalanceChange balanceChange in plan.accountBalanceChanges) {
+        await _changeAccountBalance(supabase, userId, balanceChange.accountId, balanceChange.amount);
+        appliedBalanceChanges.add(balanceChange);
+      }
       await _insertRows(
         supabase,
         'budgets',
@@ -80,8 +93,30 @@ class MoneybookImportRepository {
         insertedIds,
       );
     } catch (e) {
+      await _revertBalanceChanges(supabase, userId, appliedBalanceChanges);
       await _deleteInsertedRows(supabase, userId, insertedIds);
       rethrow;
+    }
+  }
+
+  // Addiert amount zum aktuellen Kontostand (gleiches Vorgehen wie im AccountRepository).
+  Future<void> _changeAccountBalance(SupabaseClient supabase, String userId, String accountId, double amount) async {
+    final Map<String, dynamic> account = await supabase.from('accounts').select('balance').eq('id', accountId).eq('user_id', userId).single();
+    final double currentBalance = (account['balance'] as num).toDouble();
+    await supabase
+        .from('accounts')
+        .update({'balance': roundImportAmount(currentBalance + amount)})
+        .eq('id', accountId)
+        .eq('user_id', userId);
+  }
+
+  Future<void> _revertBalanceChanges(SupabaseClient supabase, String userId, List<AccountBalanceChange> appliedBalanceChanges) async {
+    for (final AccountBalanceChange balanceChange in appliedBalanceChanges.reversed) {
+      try {
+        await _changeAccountBalance(supabase, userId, balanceChange.accountId, -balanceChange.amount);
+      } catch (_) {
+        // Zurücksetzen ist nur ein Versuch, der ursprüngliche Fehler wird trotzdem weitergegeben.
+      }
     }
   }
 

@@ -11,6 +11,7 @@ import '../../../../core/utils/app_flushbar.dart';
 import '../../../../l10n/app_localizations.dart';
 import '../../../shared/presentation/widgets/deco/circular_loading_indicator.dart';
 import '../../../shared/presentation/widgets/deco/error_text.dart';
+import '../widgets/cards/import_account_balances_card.dart';
 import '../widgets/cards/import_info_card.dart';
 import '../widgets/cards/import_summary_card.dart';
 
@@ -94,6 +95,7 @@ class MoneybookImportPage extends StatelessWidget {
             ),
           ),
           ImportSummaryCard(plan: state.plan),
+          ImportAccountBalancesCard(plan: state.plan),
           ImportInfoCard(
             icon: Icons.warning_amber_rounded,
             iconColor: Colors.orangeAccent,
@@ -135,6 +137,7 @@ class MoneybookImportPage extends StatelessWidget {
           Text(t.translate('dataImportSuccessDescription'), textAlign: TextAlign.center),
           const SizedBox(height: 16.0),
           ImportSummaryCard(plan: state.plan),
+          ImportAccountBalancesCard(plan: state.plan),
           const SizedBox(height: 16.0),
           ElevatedButton(
             // Startseite neu aufbauen, damit alle Listen die importierten Daten laden.

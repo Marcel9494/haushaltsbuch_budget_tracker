@@ -472,7 +472,7 @@ const Map<String, String> en = {
   'dataImportExportInstruction': 'How to create the backup: open Moneybook, go to Settings → Export backup and save the file (e.g. Moneybook_Backup.db) on your device.',
   'dataImportNoticeTitle': 'Please note',
   'dataImportDuplicateNotice': 'Import a backup only once. Importing it again will create duplicate bookings.',
-  'dataImportReuseNotice': 'Accounts, categories and goals with the same name are reused. The balance of existing accounts stays unchanged.',
+  'dataImportReuseNotice': 'Accounts, categories and goals with the same name are reused. For existing accounts, the Moneybook balance is added to the current balance.',
   'dataImportInvestmentNotice': 'Investments from Moneybook are imported as transfers between the two accounts.',
   'dataImportSelectFileButton': 'Select backup file',
   'dataImportPreviewTitle': 'The following data will be imported',
@@ -498,4 +498,8 @@ const Map<String, String> en = {
   'dataImportReadFileError': 'The backup could not be read. Please try again.',
   'dataImportNothingToImportError': 'The backup does not contain any new data to import.',
   'dataImportDatabaseError': 'Database error while importing. Please try again later.',
+  'dataImportAccountBalancesTitle': 'Account balances',
+  'dataImportNewAccountBalance': 'New account',
+  'dataImportAddedToExistingBalance': 'Added to the existing balance',
+  'dataImportNotAvailableError': 'The Moneybook import is not enabled for your account.',
 };

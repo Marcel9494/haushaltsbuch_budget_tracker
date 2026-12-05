@@ -3,6 +3,7 @@ import '../models/booking.dart';
 import '../models/budget.dart';
 import '../models/category.dart';
 import '../models/goal.dart';
+import 'account_balance_change.dart';
 
 // Ergebnis der Umwandlung einer Moneybook-Sicherung in die Datenstruktur dieser App.
 // Alle neuen Datensätze haben bereits eine Id, damit Buchungen und Budgets vor dem
@@ -13,6 +14,8 @@ class MoneybookImportPlan {
   final List<Goal> newGoals;
   final List<Budget> budgets;
   final List<Booking> bookings;
+  // Kontostände bereits vorhandener Konten, zu denen der Moneybook-Kontostand addiert wird.
+  final List<AccountBalanceChange> accountBalanceChanges;
   // Anzahl Moneybook-Einträge, die einem bereits vorhandenen Datensatz zugeordnet wurden.
   final int reusedAccounts;
   final int reusedCategories;
@@ -27,6 +30,7 @@ class MoneybookImportPlan {
     required this.newGoals,
     required this.budgets,
     required this.bookings,
+    required this.accountBalanceChanges,
     required this.reusedAccounts,
     required this.reusedCategories,
     required this.reusedGoals,
@@ -35,5 +39,10 @@ class MoneybookImportPlan {
   });
 
   bool get hasNothingToImport =>
-      newAccounts.isEmpty && newCategories.isEmpty && newGoals.isEmpty && budgets.isEmpty && bookings.isEmpty;
+      newAccounts.isEmpty &&
+      newCategories.isEmpty &&
+      newGoals.isEmpty &&
+      budgets.isEmpty &&
+      bookings.isEmpty &&
+      accountBalanceChanges.isEmpty;
 }

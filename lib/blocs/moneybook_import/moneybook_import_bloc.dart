@@ -1,6 +1,7 @@
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:uuid/uuid.dart';
 
+import '../../core/utils/feature_access_helper.dart';
 import '../../core/utils/moneybook_import_mapper.dart';
 import '../../data/helper_models/existing_import_data.dart';
 import '../../data/helper_models/moneybook_import_plan.dart';
@@ -21,6 +22,11 @@ class MoneybookImportBloc extends Bloc<MoneybookImportEvent, MoneybookImportStat
   }
 
   Future<void> _onMoneybookBackupSelected(MoneybookBackupSelected event, Emitter<MoneybookImportState> emit) async {
+    // Zusätzliche Absicherung, falls die Seite ohne Freischaltung geöffnet wird.
+    if (!isMoneybookImportEnabled(_moneybookImportRepository.loadCurrentUserId())) {
+      emit(const MoneybookImportFailure('dataImportNotAvailableError'));
+      return;
+    }
     emit(const MoneybookImportLoading());
 
     final MoneybookBackup backup;

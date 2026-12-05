@@ -476,7 +476,7 @@ const Map<String, String> de = {
   'dataImportExportInstruction': 'So erstellst du die Sicherung: Öffne Moneybook, gehe zu Einstellungen → Backup exportieren und speichere die Datei (z. B. Moneybook_Backup.db) auf deinem Gerät.',
   'dataImportNoticeTitle': 'Bitte beachten',
   'dataImportDuplicateNotice': 'Importiere eine Sicherung nur einmal. Bei einem erneuten Import werden die Buchungen doppelt angelegt.',
-  'dataImportReuseNotice': 'Konten, Kategorien und Ziele mit gleichem Namen werden wiederverwendet. Der Kontostand vorhandener Konten bleibt unverändert.',
+  'dataImportReuseNotice': 'Konten, Kategorien und Ziele mit gleichem Namen werden wiederverwendet. Bei vorhandenen Konten wird der Moneybook-Kontostand zum aktuellen Kontostand addiert.',
   'dataImportInvestmentNotice': 'Investitionen aus Moneybook werden als Übertrag zwischen den beiden Konten übernommen.',
   'dataImportSelectFileButton': 'Sicherungsdatei auswählen',
   'dataImportPreviewTitle': 'Diese Daten werden importiert',
@@ -502,4 +502,8 @@ const Map<String, String> de = {
   'dataImportReadFileError': 'Die Sicherung konnte nicht gelesen werden. Bitte versuche es erneut.',
   'dataImportNothingToImportError': 'Die Sicherung enthält keine neuen Daten zum Importieren.',
   'dataImportDatabaseError': 'Datenbankfehler beim Importieren. Bitte versuche es später erneut.',
+  'dataImportAccountBalancesTitle': 'Kontostände',
+  'dataImportNewAccountBalance': 'Neues Konto',
+  'dataImportAddedToExistingBalance': 'Wird zum vorhandenen Kontostand addiert',
+  'dataImportNotAvailableError': 'Der Moneybook Import ist für dein Konto nicht freigeschaltet.',
 };
