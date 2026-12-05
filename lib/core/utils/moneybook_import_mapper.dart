@@ -5,7 +5,7 @@ import '../../data/enums/category_type.dart';
 import '../../data/enums/goal_state_type.dart';
 import '../../data/enums/goal_type.dart';
 import '../../data/enums/repetition_type.dart';
-import '../../data/helper_models/account_balance_change.dart';
+import '../../data/helper_models/account_balance_update.dart';
 import '../../data/helper_models/existing_import_data.dart';
 import '../../data/helper_models/moneybook_import_plan.dart';
 import '../../data/models/account.dart';
@@ -99,7 +99,7 @@ MoneybookImportPlan buildMoneybookImportPlan({
   final Map<String, String> accountIds = {...existingData.accountIdsByName};
   final List<Account> newAccounts = [];
   final Set<String> importedAccountNames = {};
-  final List<AccountBalanceChange> accountBalanceChanges = [];
+  final List<AccountBalanceUpdate> accountBalanceUpdates = [];
   int reusedAccounts = 0;
 
   for (final moneybookAccount in backup.accounts) {
@@ -110,14 +110,18 @@ MoneybookImportPlan buildMoneybookImportPlan({
     }
     final String? existingAccountId = accountIds[key];
     if (existingAccountId != null) {
-      // Vorhandenes Konto (z.B. "Geldbeutel" aus dem Onboarding) wird verwendet. Der Moneybook-Kontostand
-      // wird zum vorhandenen Kontostand addiert: Der vorhandene Kontostand passt zu den Buchungen dieser App,
-      // der Moneybook-Kontostand zu den importierten, bereits gebuchten Buchungen. Bei einem neuen Konto
-      // aus dem Onboarding (Kontostand 0) ergibt das genau den Moneybook-Kontostand.
+      // Vorhandenes Konto (z.B. "Geldbeutel" aus dem Onboarding) wird verwendet und sein Kontostand
+      // durch den Moneybook-Kontostand ersetzt. Der Benutzer kann ihn danach jederzeit manuell anpassen.
       reusedAccounts++;
-      final double balance = roundImportAmount(moneybookAccount.amount);
-      if (balance != 0) {
-        accountBalanceChanges.add(AccountBalanceChange(accountId: existingAccountId, accountName: name, amount: balance));
+      final double newBalance = roundImportAmount(moneybookAccount.amount);
+      final double? previousBalance = existingData.accountBalancesById[existingAccountId];
+      if (previousBalance == null || roundImportAmount(previousBalance) != newBalance) {
+        accountBalanceUpdates.add(AccountBalanceUpdate(
+          accountId: existingAccountId,
+          accountName: name,
+          previousBalance: previousBalance,
+          newBalance: newBalance,
+        ));
       }
       continue;
     }
@@ -345,7 +349,7 @@ MoneybookImportPlan buildMoneybookImportPlan({
     newGoals: newGoals,
     budgets: budgets,
     bookings: bookings,
-    accountBalanceChanges: accountBalanceChanges,
+    accountBalanceUpdates: accountBalanceUpdates,
     reusedAccounts: reusedAccounts,
     reusedCategories: reusedCategories,
     reusedGoals: reusedGoals,

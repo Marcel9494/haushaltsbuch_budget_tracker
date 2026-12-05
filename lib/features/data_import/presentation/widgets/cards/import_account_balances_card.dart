@@ -1,13 +1,13 @@
 import 'package:flutter/material.dart';
 
 import '../../../../../core/utils/currency_helper.dart';
-import '../../../../../data/helper_models/account_balance_change.dart';
+import '../../../../../data/helper_models/account_balance_update.dart';
 import '../../../../../data/helper_models/moneybook_import_plan.dart';
 import '../../../../../data/models/account.dart';
 import '../../../../../l10n/app_localizations.dart';
 
-// Zeigt, welche Kontostände aus Moneybook übernommen werden:
-// neue Konten mit ihrem Kontostand und vorhandene Konten mit dem Betrag, der addiert wird.
+// Zeigt, welche Kontostände aus Moneybook übernommen werden: neue Konten mit ihrem Kontostand und
+// vorhandene Konten, deren bisheriger Kontostand durch den Moneybook-Kontostand ersetzt wird.
 class ImportAccountBalancesCard extends StatelessWidget {
   final MoneybookImportPlan plan;
 
@@ -19,7 +19,7 @@ class ImportAccountBalancesCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final t = AppLocalizations.of(context);
-    if (plan.newAccounts.isEmpty && plan.accountBalanceChanges.isEmpty) {
+    if (plan.newAccounts.isEmpty && plan.accountBalanceUpdates.isEmpty) {
       return const SizedBox.shrink();
     }
     return Card(
@@ -40,12 +40,15 @@ class ImportAccountBalancesCard extends StatelessWidget {
                 amountText: CurrencyHelper.instance.formatCurrency(account.balance, context),
                 amount: account.balance,
               ),
-            for (final AccountBalanceChange balanceChange in plan.accountBalanceChanges)
+            for (final AccountBalanceUpdate balanceUpdate in plan.accountBalanceUpdates)
               _BalanceRow(
-                accountName: balanceChange.accountName,
-                subtitle: t.translate('dataImportAddedToExistingBalance'),
-                amountText: '${balanceChange.amount > 0 ? '+' : ''}${CurrencyHelper.instance.formatCurrency(balanceChange.amount, context)}',
-                amount: balanceChange.amount,
+                accountName: balanceUpdate.accountName,
+                subtitle: balanceUpdate.previousBalance == null
+                    ? t.translate('dataImportOverwritesExistingBalance')
+                    : '${t.translate('dataImportOverwritesExistingBalance')} '
+                        '(${t.translate('dataImportPreviousBalance')}: ${CurrencyHelper.instance.formatCurrency(balanceUpdate.previousBalance!, context)})',
+                amountText: CurrencyHelper.instance.formatCurrency(balanceUpdate.newBalance, context),
+                amount: balanceUpdate.newBalance,
               ),
           ],
         ),

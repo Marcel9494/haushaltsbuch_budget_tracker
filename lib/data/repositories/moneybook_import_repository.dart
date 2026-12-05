@@ -1,9 +1,8 @@
 import 'package:supabase_flutter/supabase_flutter.dart';
 
 import '../../core/utils/date_helper.dart';
-import '../../core/utils/moneybook_import_mapper.dart';
 import '../enums/goal_state_type.dart';
-import '../helper_models/account_balance_change.dart';
+import '../helper_models/account_balance_update.dart';
 import '../helper_models/existing_import_data.dart';
 import '../helper_models/moneybook_import_plan.dart';
 
@@ -23,7 +22,7 @@ class MoneybookImportRepository {
     final String userId = supabase.auth.currentUser!.id;
 
     return ExistingImportData.fromRows(
-      accountRows: await _loadAllRows(supabase, 'accounts', 'id, name', userId),
+      accountRows: await _loadAllRows(supabase, 'accounts', 'id, name, balance', userId),
       categoryRows: await _loadAllRows(supabase, 'categories', 'id, category_name, category_type', userId),
       activeGoalRows: await _loadAllRows(supabase, 'goals', 'id, goal_name', userId, activeGoalsOnly: true),
       budgetRows: await _loadAllRows(supabase, 'budgets', 'category_id', userId),
@@ -36,10 +35,11 @@ class MoneybookImportRepository {
     final SupabaseClient supabase = Supabase.instance.client;
     final String userId = supabase.auth.currentUser!.id;
     final Map<String, List<String>> insertedIds = {};
-    final List<AccountBalanceChange> appliedBalanceChanges = [];
+    // Konto-Id -> Kontostand vor dem Überschreiben, um ihn bei einem Fehler wiederherzustellen.
+    final Map<String, double> overwrittenBalances = {};
 
     // Reihenfolge wegen der Fremdschlüssel: erst Konten, Kategorien und Ziele, dann Budgets und Buchungen.
-    // Die Kontostände vorhandener Konten werden vor dem Speichern der Buchungen angepasst. So bucht die
+    // Die Kontostände vorhandener Konten werden vor dem Speichern der Buchungen überschrieben. So bucht die
     // stündliche Funktion execute_pending_bookings noch keine importierten Buchungen auf diese Konten,
     // während ihre Kontostände geändert werden.
     try {
@@ -69,9 +69,11 @@ class MoneybookImportRepository {
             .toList(),
         insertedIds,
       );
-      for (final AccountBalanceChange balanceChange in plan.accountBalanceChanges) {
-        await _changeAccountBalance(supabase, userId, balanceChange.accountId, balanceChange.amount);
-        appliedBalanceChanges.add(balanceChange);
+      for (final AccountBalanceUpdate balanceUpdate in plan.accountBalanceUpdates) {
+        final double previousBalance = await _loadAccountBalance(supabase, userId, balanceUpdate.accountId);
+        // Vor dem Überschreiben merken, damit auch eine nicht bestätigte Änderung wiederhergestellt wird.
+        overwrittenBalances.putIfAbsent(balanceUpdate.accountId, () => previousBalance);
+        await _updateAccountBalance(supabase, userId, balanceUpdate.accountId, balanceUpdate.newBalance);
       }
       await _insertRows(
         supabase,
@@ -93,29 +95,27 @@ class MoneybookImportRepository {
         insertedIds,
       );
     } catch (e) {
-      await _revertBalanceChanges(supabase, userId, appliedBalanceChanges);
+      await _restoreBalances(supabase, userId, overwrittenBalances);
       await _deleteInsertedRows(supabase, userId, insertedIds);
       rethrow;
     }
   }
 
-  // Addiert amount zum aktuellen Kontostand (gleiches Vorgehen wie im AccountRepository).
-  Future<void> _changeAccountBalance(SupabaseClient supabase, String userId, String accountId, double amount) async {
+  Future<double> _loadAccountBalance(SupabaseClient supabase, String userId, String accountId) async {
     final Map<String, dynamic> account = await supabase.from('accounts').select('balance').eq('id', accountId).eq('user_id', userId).single();
-    final double currentBalance = (account['balance'] as num).toDouble();
-    await supabase
-        .from('accounts')
-        .update({'balance': roundImportAmount(currentBalance + amount)})
-        .eq('id', accountId)
-        .eq('user_id', userId);
+    return (account['balance'] as num).toDouble();
   }
 
-  Future<void> _revertBalanceChanges(SupabaseClient supabase, String userId, List<AccountBalanceChange> appliedBalanceChanges) async {
-    for (final AccountBalanceChange balanceChange in appliedBalanceChanges.reversed) {
+  Future<void> _updateAccountBalance(SupabaseClient supabase, String userId, String accountId, double balance) async {
+    await supabase.from('accounts').update({'balance': balance}).eq('id', accountId).eq('user_id', userId);
+  }
+
+  Future<void> _restoreBalances(SupabaseClient supabase, String userId, Map<String, double> overwrittenBalances) async {
+    for (final MapEntry<String, double> entry in overwrittenBalances.entries) {
       try {
-        await _changeAccountBalance(supabase, userId, balanceChange.accountId, -balanceChange.amount);
+        await _updateAccountBalance(supabase, userId, entry.key, entry.value);
       } catch (_) {
-        // Zurücksetzen ist nur ein Versuch, der ursprüngliche Fehler wird trotzdem weitergegeben.
+        // Wiederherstellen ist nur ein Versuch, der ursprüngliche Fehler wird trotzdem weitergegeben.
       }
     }
   }

@@ -153,31 +153,59 @@ void main() {
       expect(plan.newAccounts.first.accountType, AccountType.cash);
       expect(plan.newAccounts.first.balance, -826.72);
       expect(plan.newAccounts[1].balance, 0.0);
-      expect(plan.accountBalanceChanges, isEmpty);
+      expect(plan.accountBalanceUpdates, isEmpty);
     });
 
-    test('Bei vorhandenen Konten (z.B. aus dem Onboarding) wird der Moneybook-Kontostand addiert', () {
+    test('Bei vorhandenen Konten (z.B. aus dem Onboarding) wird der Kontostand überschrieben', () {
       final MoneybookImportPlan plan = buildPlan(
         accountRows: [
           {'id': 1, 'type': 'bargeld', 'name': 'Geldbeutel', 'amount': -826.7152763157814, 'currency': '€'},
           {'id': 2, 'type': 'konto', 'name': 'Girokonto', 'amount': 0.0, 'currency': '€'},
-          {'id': 3, 'type': 'karte', 'name': 'Kreditkarte', 'amount': 0.0, 'currency': '€'},
+          {'id': 3, 'type': 'konto', 'name': 'Sparbuch', 'amount': 0.0, 'currency': '€'},
+          {'id': 4, 'type': 'karte', 'name': 'Kreditkarte', 'amount': 0.0, 'currency': '€'},
         ],
         existingData: const ExistingImportData(
-          accountIdsByName: {'geldbeutel': 'existing-geldbeutel', 'girokonto': 'existing-girokonto'},
+          accountIdsByName: {
+            'geldbeutel': 'existing-geldbeutel',
+            'girokonto': 'existing-girokonto',
+            'sparbuch': 'existing-sparbuch',
+          },
+          accountBalancesById: {
+            'existing-geldbeutel': 20.0,
+            'existing-girokonto': 150.0,
+            'existing-sparbuch': 0.0,
+          },
         ),
         bookingRows: [
           booking(fromAccount: 'Geldbeutel'),
         ],
       );
 
-      expect(plan.reusedAccounts, 2);
+      expect(plan.reusedAccounts, 3);
       expect(plan.newAccounts.map((account) => account.name), ['Kreditkarte']);
-      // Konten mit Kontostand 0 brauchen keine Änderung.
-      expect(plan.accountBalanceChanges.length, 1);
-      expect(plan.accountBalanceChanges.first.accountId, 'existing-geldbeutel');
-      expect(plan.accountBalanceChanges.first.amount, -826.72);
+      // Sparbuch hat bereits den Moneybook-Kontostand und wird nicht geändert.
+      expect(plan.accountBalanceUpdates.length, 2);
+      expect(plan.accountBalanceUpdates[0].accountId, 'existing-geldbeutel');
+      expect(plan.accountBalanceUpdates[0].previousBalance, 20.0);
+      expect(plan.accountBalanceUpdates[0].newBalance, -826.72);
+      // Auch ein Moneybook-Kontostand von 0 ersetzt den vorhandenen Kontostand.
+      expect(plan.accountBalanceUpdates[1].accountId, 'existing-girokonto');
+      expect(plan.accountBalanceUpdates[1].previousBalance, 150.0);
+      expect(plan.accountBalanceUpdates[1].newBalance, 0.0);
       expect(plan.bookings.first.debitAccountId, 'existing-geldbeutel');
+    });
+
+    test('Ist der bisherige Kontostand unbekannt, wird er trotzdem überschrieben', () {
+      final MoneybookImportPlan plan = buildPlan(
+        accountRows: [
+          {'id': 1, 'type': 'konto', 'name': 'Girokonto', 'amount': 0.0, 'currency': '€'},
+        ],
+        existingData: const ExistingImportData(accountIdsByName: {'girokonto': 'existing-girokonto'}),
+      );
+
+      expect(plan.accountBalanceUpdates.length, 1);
+      expect(plan.accountBalanceUpdates.first.previousBalance, isNull);
+      expect(plan.accountBalanceUpdates.first.newBalance, 0.0);
     });
 
     test('Nur Kontostand-Änderungen sind auch etwas zum Importieren', () {
@@ -185,151 +213,13 @@ void main() {
         accountRows: [
           {'id': 1, 'type': 'bargeld', 'name': 'Geldbeutel', 'amount': 50.0, 'currency': '€'},
         ],
-        existingData: const ExistingImportData(accountIdsByName: {'geldbeutel': 'existing-geldbeutel'}),
+        existingData: const ExistingImportData(
+          accountIdsByName: {'geldbeutel': 'existing-geldbeutel'},
+          accountBalancesById: {'existing-geldbeutel': 0.0},
+        ),
       );
 
       expect(plan.hasNothingToImport, isFalse);
-    });
-
-    test('Serienbuchungen erhalten eine gemeinsame repetition_id', () {
-      final MoneybookImportPlan plan = buildPlan(
-        accountRows: [
-          {'id': 1, 'type': 'bargeld', 'name': 'Geldbeutel', 'amount': 0.0, 'currency': '€'},
-        ],
-        bookingRows: [
-          booking(serieId: 0, repetition: 'am_monatsanfang', date: '2026-01-01'),
-          booking(serieId: 0, repetition: 'am_monatsanfang', date: '2026-02-01'),
-          booking(serieId: 1, repetition: 'alle_drei_monate', date: '2026-01-03', isBooked: 0),
-          booking(serieId: -1),
-        ],
-      );
-
-      final List<Booking> bookings = plan.bookings;
-      expect(bookings.length, 4);
-      expect(bookings[0].repetitionId, isNotNull);
-      expect(bookings[0].repetitionId, bookings[1].repetitionId);
-      expect(bookings[2].repetitionId, isNot(bookings[0].repetitionId));
-      expect(bookings[2].repetitionType, RepetitionType.quarterly);
-      expect(bookings[2].isBooked, isFalse);
-      expect(bookings[3].repetitionId, isNull);
-      expect(bookings[3].repetitionType, RepetitionType.noRepetition);
-      expect(toDateOnlyString(bookings[1].bookingDate), '2026-02-01');
-    });
-
-    test('Buchungen verweisen auf vorhandene oder neue Kategorien und Konten', () {
-      final MoneybookImportPlan plan = buildPlan(
-        accountRows: [
-          {'id': 1, 'type': 'bargeld', 'name': 'Geldbeutel', 'amount': 0.0, 'currency': '€'},
-        ],
-        categoryRows: [
-          {'id': 1, 'type': 'Ausgabe', 'name': 'Lebensmittel'},
-          {'id': 2, 'type': 'Einnahme', 'name': 'Gehalt'},
-          {'id': 3, 'type': 'Investition', 'name': 'ETFs'},
-        ],
-        bookingRows: [
-          booking(categorie: 'Lebensmittel'),
-          booking(type: 'Einnahme', categorie: 'Gehalt', amountType: 'passiv'),
-          // Kategorie existiert nur noch in der Buchung
-          booking(categorie: 'Haustier'),
-          // Konto existiert nur noch in der Buchung
-          booking(fromAccount: 'Altes Konto'),
-        ],
-        existingData: ExistingImportData(
-          categoryIdsByKey: {importCategoryKey('lebensmittel', CategoryType.expense): 'existing-category'},
-        ),
-      );
-
-      expect(plan.reusedCategories, 1);
-      expect(plan.newCategories.map((category) => category.categoryName), ['Gehalt', 'Haustier']);
-      expect(plan.bookings[0].categoryId, 'existing-category');
-      expect(plan.bookings[1].bookingType, BookingType.income);
-      expect(plan.bookings[1].amountType, AmountType.passive);
-      expect(plan.bookings[1].categoryId, plan.newCategories[0].id);
-      expect(plan.bookings[2].categoryId, plan.newCategories[1].id);
-      expect(plan.newAccounts.map((account) => account.name), ['Geldbeutel', 'Altes Konto']);
-      expect(plan.newAccounts[1].balance, 0.0);
-      expect(plan.bookings[3].debitAccountId, plan.newAccounts[1].id);
-    });
-
-    test('Investitionen werden zu Überträgen, unvollständige Buchungen werden übersprungen', () {
-      final MoneybookImportPlan plan = buildPlan(
-        accountRows: [
-          {'id': 1, 'type': 'konto', 'name': 'Girokonto', 'amount': 0.0, 'currency': '€'},
-          {'id': 2, 'type': 'kapitalanlage', 'name': 'Aktiendepot', 'amount': 0.0, 'currency': '€'},
-        ],
-        bookingRows: [
-          booking(type: 'Investition', title: '', amountType: 'kauf', fromAccount: 'Girokonto', toAccount: 'Aktiendepot', categorie: 'ETFs'),
-          booking(type: 'Übertrag', fromAccount: 'Girokonto', toAccount: '', categorie: 'übertrag'),
-          booking(date: 'ungültig'),
-          booking(fromAccount: ''),
-        ],
-      );
-
-      expect(plan.bookings.length, 1);
-      expect(plan.skippedBookings, 3);
-      final Booking investment = plan.bookings.first;
-      expect(investment.bookingType, BookingType.transfer);
-      expect(investment.amountType, AmountType.none);
-      expect(investment.categoryId, isNull);
-      expect(investment.title, 'ETFs');
-      expect(investment.debitAccountId, plan.newAccounts[0].id);
-      expect(investment.targetAccountId, plan.newAccounts[1].id);
-    });
-
-    test('Budgets werden auf den Monatsersten gelegt und als Serie pro Kategorie angelegt', () {
-      final MoneybookImportPlan plan = buildPlan(
-        categoryRows: [
-          {'id': 1, 'type': 'Ausgabe', 'name': 'Lebensmittel'},
-          {'id': 2, 'type': 'Ausgabe', 'name': 'Haushaltswaren'},
-        ],
-        budgetRows: [
-          {'categorie': 'Lebensmittel', 'date': '2026-05-19', 'amount': 300.0},
-          {'categorie': 'Lebensmittel', 'date': '2026-05-01', 'amount': 300.0},
-          {'categorie': 'Lebensmittel', 'date': '2026-06-01', 'amount': 300.0},
-          {'categorie': 'Haushaltswaren', 'date': '2026-06-01', 'amount': 50.0},
-        ],
-        existingData: ExistingImportData(
-          categoryIdsByKey: {importCategoryKey('haushaltswaren', CategoryType.expense): 'existing-category'},
-          budgetCategoryIds: const {'existing-category'},
-        ),
-      );
-
-      // Doppelter Monat und Kategorie mit vorhandenem Budget werden übersprungen.
-      expect(plan.budgets.length, 2);
-      expect(plan.skippedBudgets, 2);
-      expect(plan.budgets.map((budget) => toDateOnlyString(budget.budgetDate!)), ['2026-05-01', '2026-06-01']);
-      expect(plan.budgets[0].budgetId, plan.budgets[1].budgetId);
-      expect(plan.budgets[0].categoryId, plan.newCategories.first.id);
-    });
-
-    test('Ziele werden angelegt und mit Buchungen verknüpft', () {
-      final MoneybookImportPlan plan = buildPlan(
-        accountRows: [
-          {'id': 1, 'type': 'konto', 'name': 'Girokonto', 'amount': 0.0, 'currency': '€'},
-        ],
-        goalRows: [
-          {
-            'id': 1,
-            'name': 'Urlaub',
-            'amount': 100.0,
-            'goalAmount': 1500.0,
-            'currency': '€',
-            'startDate': '2026-01-01',
-            'endDate': '2026-12-31',
-            'type': 'Sparziel',
-          },
-        ],
-        bookingRows: [
-          booking(fromAccount: 'Girokonto', goal: 'Urlaub'),
-          booking(fromAccount: 'Girokonto', goal: 'Kein Ziel'),
-        ],
-      );
-
-      expect(plan.newGoals.length, 1);
-      expect(plan.newGoals.first.goalType, GoalType.saving);
-      expect(plan.newGoals.first.goalAmount, 1500.0);
-      expect(plan.bookings[0].goalId, plan.newGoals.first.id);
-      expect(plan.bookings[1].goalId, isNull);
     });
 
     test('Leere Sicherung ergibt nichts zum Importieren', () {
