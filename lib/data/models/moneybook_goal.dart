@@ -6,7 +6,6 @@ class MoneybookGoal {
   final double goalAmount;
   final DateTime? startDate;
   final DateTime? endDate;
-  // z.B. "Sparziel" oder "Ausgabenziel"
   final String type;
 
   const MoneybookGoal({

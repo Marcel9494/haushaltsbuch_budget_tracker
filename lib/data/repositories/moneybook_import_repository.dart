@@ -35,7 +35,6 @@ class MoneybookImportRepository {
     final SupabaseClient supabase = Supabase.instance.client;
     final String userId = supabase.auth.currentUser!.id;
     final Map<String, List<String>> insertedIds = {};
-    // Konto-Id -> Kontostand vor dem Überschreiben, um ihn bei einem Fehler wiederherzustellen.
     final Map<String, double> overwrittenBalances = {};
 
     // Reihenfolge wegen der Fremdschlüssel: erst Konten, Kategorien und Ziele, dann Budgets und Buchungen.

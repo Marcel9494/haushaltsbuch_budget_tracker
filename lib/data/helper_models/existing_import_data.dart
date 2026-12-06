@@ -5,11 +5,9 @@ import '../enums/category_type.dart';
 // Die Schlüssel sind normalisierte Namen (siehe normalizeImportName / importCategoryKey).
 class ExistingImportData {
   final Map<String, String> accountIdsByName;
-  // Aktueller Kontostand je Konto-Id, um ihn in der Vorschau anzuzeigen.
   final Map<String, double> accountBalancesById;
   final Map<String, String> categoryIdsByKey;
   final Map<String, String> activeGoalIdsByName;
-  // Kategorien, für die der Benutzer bereits ein Budget hat.
   final Set<String> budgetCategoryIds;
 
   const ExistingImportData({

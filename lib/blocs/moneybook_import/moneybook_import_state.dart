@@ -32,7 +32,6 @@ class MoneybookImportSuccess extends MoneybookImportState {
   const MoneybookImportSuccess(this.plan);
 }
 
-// message ist ein Übersetzungsschlüssel.
 class MoneybookImportFailure extends MoneybookImportState {
   final String message;
 

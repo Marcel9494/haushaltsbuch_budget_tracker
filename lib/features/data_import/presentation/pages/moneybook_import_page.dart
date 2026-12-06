@@ -167,7 +167,6 @@ class MoneybookImportPage extends StatelessWidget {
       );
     }
 
-    // MoneybookImportInitial
     return ListView(
       padding: const EdgeInsets.all(12.0),
       children: [

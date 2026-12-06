@@ -3,7 +3,6 @@ import '../../core/utils/moneybook_value_parser.dart';
 // Kategorie aus der Tabelle "categories" einer Moneybook-Sicherung.
 class MoneybookCategory {
   final String name;
-  // "Ausgabe", "Einnahme" oder "Investition"
   final String type;
 
   const MoneybookCategory({
