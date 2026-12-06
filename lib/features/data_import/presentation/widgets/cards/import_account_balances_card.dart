@@ -29,14 +29,14 @@ class ImportAccountBalancesCard extends StatelessWidget {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Text(
-              t.translate('dataImportAccountBalancesTitle'),
+              t.translate('data_import_account_balances_title'),
               style: const TextStyle(fontSize: 16.0, fontWeight: FontWeight.bold),
             ),
             const SizedBox(height: 6.0),
             for (final Account account in plan.newAccounts)
               _BalanceRow(
                 accountName: account.name,
-                subtitle: t.translate('dataImportNewAccountBalance'),
+                subtitle: t.translate('data_import_new_account_balance'),
                 amountText: CurrencyHelper.instance.formatCurrency(account.balance, context),
                 amount: account.balance,
               ),
@@ -44,9 +44,9 @@ class ImportAccountBalancesCard extends StatelessWidget {
               _BalanceRow(
                 accountName: balanceUpdate.accountName,
                 subtitle: balanceUpdate.previousBalance == null
-                    ? t.translate('dataImportOverwritesExistingBalance')
-                    : '${t.translate('dataImportOverwritesExistingBalance')} '
-                        '(${t.translate('dataImportPreviousBalance')}: ${CurrencyHelper.instance.formatCurrency(balanceUpdate.previousBalance!, context)})',
+                    ? t.translate('data_import_overwrites_existing_balance')
+                    : '${t.translate('data_import_overwrites_existing_balance')} '
+                        '(${t.translate('data_import_previous_balance')}: ${CurrencyHelper.instance.formatCurrency(balanceUpdate.previousBalance!, context)})',
                 amountText: CurrencyHelper.instance.formatCurrency(balanceUpdate.newBalance, context),
                 amount: balanceUpdate.newBalance,
               ),

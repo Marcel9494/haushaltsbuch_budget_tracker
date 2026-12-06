@@ -20,18 +20,18 @@ class ImportSummaryCard extends StatelessWidget {
         padding: const EdgeInsets.symmetric(horizontal: 16.0, vertical: 12.0),
         child: Column(
           children: [
-            _SummaryRow(label: t.translate('dataImportBookings'), value: plan.bookings.length),
-            _SummaryRow(label: t.translate('dataImportNewAccounts'), value: plan.newAccounts.length),
-            if (plan.reusedAccounts > 0) _SummaryRow(label: t.translate('dataImportReusedAccounts'), value: plan.reusedAccounts),
-            _SummaryRow(label: t.translate('dataImportNewCategories'), value: plan.newCategories.length),
-            if (plan.reusedCategories > 0) _SummaryRow(label: t.translate('dataImportReusedCategories'), value: plan.reusedCategories),
-            _SummaryRow(label: t.translate('dataImportBudgets'), value: plan.budgets.length),
-            _SummaryRow(label: t.translate('dataImportNewGoals'), value: plan.newGoals.length),
-            if (plan.reusedGoals > 0) _SummaryRow(label: t.translate('dataImportReusedGoals'), value: plan.reusedGoals),
+            _SummaryRow(label: t.translate('data_import_bookings'), value: plan.bookings.length),
+            _SummaryRow(label: t.translate('data_import_new_accounts'), value: plan.newAccounts.length),
+            if (plan.reusedAccounts > 0) _SummaryRow(label: t.translate('data_import_reused_accounts'), value: plan.reusedAccounts),
+            _SummaryRow(label: t.translate('data_import_new_categories'), value: plan.newCategories.length),
+            if (plan.reusedCategories > 0) _SummaryRow(label: t.translate('data_import_reused_categories'), value: plan.reusedCategories),
+            _SummaryRow(label: t.translate('data_import_budgets'), value: plan.budgets.length),
+            _SummaryRow(label: t.translate('data_import_new_goals'), value: plan.newGoals.length),
+            if (plan.reusedGoals > 0) _SummaryRow(label: t.translate('data_import_reused_goals'), value: plan.reusedGoals),
             if (plan.skippedBookings > 0)
-              _SummaryRow(label: t.translate('dataImportSkippedBookings'), value: plan.skippedBookings, color: Colors.orangeAccent),
+              _SummaryRow(label: t.translate('data_import_skipped_bookings'), value: plan.skippedBookings, color: Colors.orangeAccent),
             if (plan.skippedBudgets > 0)
-              _SummaryRow(label: t.translate('dataImportSkippedBudgets'), value: plan.skippedBudgets, color: Colors.orangeAccent),
+              _SummaryRow(label: t.translate('data_import_skipped_budgets'), value: plan.skippedBudgets, color: Colors.orangeAccent),
           ],
         ),
       ),

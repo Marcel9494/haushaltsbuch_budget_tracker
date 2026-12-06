@@ -201,7 +201,7 @@ class _SettingsPageState extends State<SettingsPage> {
                         if (isMoneybookImportEnabled(currentUser.id))
                           SettingsCard(
                             leading: Icon(Icons.upload_file_rounded),
-                            title: t.translate('dataImportSettingsTitle'),
+                            title: t.translate('data_import_settings_title'),
                             onTap: () => Navigator.pushNamed(context, moneybookImportRoute),
                           ),
                         SettingsTitle(title: 'general'),

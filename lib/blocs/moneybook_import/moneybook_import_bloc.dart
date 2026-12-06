@@ -24,7 +24,7 @@ class MoneybookImportBloc extends Bloc<MoneybookImportEvent, MoneybookImportStat
   Future<void> _onMoneybookBackupSelected(MoneybookBackupSelected event, Emitter<MoneybookImportState> emit) async {
     // Zusätzliche Absicherung, falls die Seite ohne Freischaltung geöffnet wird.
     if (!isMoneybookImportEnabled(_moneybookImportRepository.loadCurrentUserId())) {
-      emit(const MoneybookImportFailure('dataImportNotAvailableError'));
+      emit(const MoneybookImportFailure('data_import_not_available_error'));
       return;
     }
     emit(const MoneybookImportLoading());
@@ -34,9 +34,9 @@ class MoneybookImportBloc extends Bloc<MoneybookImportEvent, MoneybookImportStat
       backup = await _moneybookBackupRepository.loadBackup(event.filePath);
     } catch (e) {
       if (e.toString().contains(MoneybookBackupRepository.invalidBackupError)) {
-        emit(const MoneybookImportFailure('dataImportInvalidFileError'));
+        emit(const MoneybookImportFailure('data_import_invalid_file_error'));
       } else {
-        emit(const MoneybookImportFailure('dataImportReadFileError'));
+        emit(const MoneybookImportFailure('data_import_read_file_error'));
       }
       return;
     }
@@ -51,12 +51,12 @@ class MoneybookImportBloc extends Bloc<MoneybookImportEvent, MoneybookImportStat
         today: DateTime.now(),
       );
       if (plan.hasNothingToImport) {
-        emit(const MoneybookImportFailure('dataImportNothingToImportError'));
+        emit(const MoneybookImportFailure('data_import_nothing_to_import_error'));
         return;
       }
       emit(MoneybookImportPreview(plan));
     } catch (e) {
-      emit(const MoneybookImportFailure('dataImportDatabaseError'));
+      emit(const MoneybookImportFailure('data_import_database_error'));
     }
   }
 
@@ -72,7 +72,7 @@ class MoneybookImportBloc extends Bloc<MoneybookImportEvent, MoneybookImportStat
       await _moneybookImportRepository.importPlan(currentState.plan);
       emit(MoneybookImportSuccess(currentState.plan));
     } catch (e) {
-      emit(const MoneybookImportFailure('dataImportDatabaseError'));
+      emit(const MoneybookImportFailure('data_import_database_error'));
     }
   }
 

@@ -32,7 +32,7 @@ class MoneybookImportPage extends StatelessWidget {
       }
     } catch (_) {
       if (context.mounted) {
-        AppFlushbar.show(context, message: t.translate('dataImportOpenFileError'));
+        AppFlushbar.show(context, message: t.translate('data_import_open_file_error'));
       }
     }
   }
@@ -48,7 +48,7 @@ class MoneybookImportPage extends StatelessWidget {
           canPop: !isImporting,
           child: Scaffold(
             appBar: AppBar(
-              title: Text(t.translate('dataImportTitle')),
+              title: Text(t.translate('data_import_title')),
               automaticallyImplyLeading: !isImporting,
             ),
             body: SafeArea(
@@ -76,7 +76,7 @@ class MoneybookImportPage extends StatelessWidget {
             children: [
               const CircularLoadingIndicator(),
               const SizedBox(height: 24.0),
-              Text(t.translate('dataImportInProgress'), textAlign: TextAlign.center),
+              Text(t.translate('data_import_in_progress'), textAlign: TextAlign.center),
             ],
           ),
         ),
@@ -90,7 +90,7 @@ class MoneybookImportPage extends StatelessWidget {
           Padding(
             padding: const EdgeInsets.fromLTRB(4.0, 4.0, 4.0, 8.0),
             child: Text(
-              t.translate('dataImportPreviewTitle'),
+              t.translate('data_import_preview_title'),
               style: const TextStyle(fontSize: 18.0, fontWeight: FontWeight.bold),
             ),
           ),
@@ -99,23 +99,23 @@ class MoneybookImportPage extends StatelessWidget {
           ImportInfoCard(
             icon: Icons.warning_amber_rounded,
             iconColor: Colors.orangeAccent,
-            title: t.translate('dataImportNoticeTitle'),
+            title: t.translate('data_import_notice_title'),
             paragraphs: [
-              t.translate('dataImportDuplicateNotice'),
-              t.translate('dataImportReuseNotice'),
-              t.translate('dataImportInvestmentNotice'),
+              t.translate('data_import_duplicate_notice'),
+              t.translate('data_import_reuse_notice'),
+              t.translate('data_import_investment_notice'),
             ],
           ),
           const SizedBox(height: 16.0),
           ElevatedButton.icon(
             onPressed: () => context.read<MoneybookImportBloc>().add(const MoneybookImportConfirmed()),
             icon: const Icon(Icons.download_done_rounded),
-            label: Text(t.translate('dataImportStartButton')),
+            label: Text(t.translate('data_import_start_button')),
           ),
           const SizedBox(height: 8.0),
           TextButton(
             onPressed: () => _selectBackupFile(context),
-            child: Text(t.translate('dataImportOtherFileButton')),
+            child: Text(t.translate('data_import_other_file_button')),
           ),
         ],
       );
@@ -129,12 +129,12 @@ class MoneybookImportPage extends StatelessWidget {
           const Icon(Icons.check_circle_rounded, size: 64.0, color: Colors.greenAccent),
           const SizedBox(height: 16.0),
           Text(
-            t.translate('dataImportSuccessTitle'),
+            t.translate('data_import_success_title'),
             textAlign: TextAlign.center,
             style: const TextStyle(fontSize: 20.0, fontWeight: FontWeight.bold),
           ),
           const SizedBox(height: 8.0),
-          Text(t.translate('dataImportSuccessDescription'), textAlign: TextAlign.center),
+          Text(t.translate('data_import_success_description'), textAlign: TextAlign.center),
           const SizedBox(height: 16.0),
           ImportSummaryCard(plan: state.plan),
           ImportAccountBalancesCard(plan: state.plan),
@@ -146,7 +146,7 @@ class MoneybookImportPage extends StatelessWidget {
               (route) => false,
               arguments: HomePageArguments(0),
             ),
-            child: Text(t.translate('dataImportToOverviewButton')),
+            child: Text(t.translate('data_import_to_overview_button')),
           ),
         ],
       );
@@ -160,7 +160,7 @@ class MoneybookImportPage extends StatelessWidget {
             Expanded(child: ErrorText(errorMessage: state.message)),
             ElevatedButton(
               onPressed: () => context.read<MoneybookImportBloc>().add(const MoneybookImportReset()),
-              child: Text(t.translate('dataImportTryAgainButton')),
+              child: Text(t.translate('data_import_try_again_button')),
             ),
           ],
         ),
@@ -172,26 +172,26 @@ class MoneybookImportPage extends StatelessWidget {
       children: [
         ImportInfoCard(
           icon: Icons.upload_file_rounded,
-          title: t.translate('dataImportInfoTitle'),
+          title: t.translate('data_import_info_title'),
           paragraphs: [
-            t.translate('dataImportDescription'),
-            t.translate('dataImportExportInstruction'),
+            t.translate('data_import_description'),
+            t.translate('data_import_export_instruction'),
           ],
         ),
         ImportInfoCard(
           icon: Icons.warning_amber_rounded,
           iconColor: Colors.orangeAccent,
-          title: t.translate('dataImportNoticeTitle'),
+          title: t.translate('data_import_notice_title'),
           paragraphs: [
-            t.translate('dataImportDuplicateNotice'),
-            t.translate('dataImportReuseNotice'),
+            t.translate('data_import_duplicate_notice'),
+            t.translate('data_import_reuse_notice'),
           ],
         ),
         const SizedBox(height: 16.0),
         ElevatedButton.icon(
           onPressed: () => _selectBackupFile(context),
           icon: const Icon(Icons.folder_open_rounded),
-          label: Text(t.translate('dataImportSelectFileButton')),
+          label: Text(t.translate('data_import_select_file_button')),
         ),
       ],
     );
