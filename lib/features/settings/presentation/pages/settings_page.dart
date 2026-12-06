@@ -23,6 +23,7 @@ import '../../../../core/page_arguments/issue_page_arguments.dart';
 import '../../../../core/utils/currency_helper.dart';
 import '../../../../core/utils/dialogs/exchange_rate_dialog.dart';
 import '../../../../core/utils/exchange_rate_service.dart';
+import '../../../../core/utils/feature_access_helper.dart';
 import '../../../../core/utils/legal_helper.dart';
 import '../../../../data/repositories/account_repository.dart';
 import '../../../../data/repositories/booking_repository.dart';
@@ -196,6 +197,13 @@ class _SettingsPageState extends State<SettingsPage> {
                                 onTap: () => Navigator.pushNamed(context, upgradeAccountRoute),
                               )
                             : SizedBox.shrink(),
+                        // Moneybook Import nur für freigeschaltete Benutzer (siehe feature_access_helper.dart)
+                        if (isMoneybookImportEnabled(currentUser.id))
+                          SettingsCard(
+                            leading: Icon(Icons.upload_file_rounded),
+                            title: t.translate('data_import_settings_title'),
+                            onTap: () => Navigator.pushNamed(context, moneybookImportRoute),
+                          ),
                         SettingsTitle(title: 'general'),
                         SettingsCard(
                           leading: Icon(Icons.info_outline_rounded),
