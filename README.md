@@ -114,6 +114,12 @@ Haushaltsbuch, Budgetplaner, persönlicher Finanzmanager, Ausgaben Tracker, Einn
 - KI-Assistenten
   - Claude Code
   - ChatGPT
+- Brevo E-Mail Service (SMTP)
+- INWX (Domain Anbieter)
+
+## Verwendete Algorithmen & Datenstrukturen:
+
+- B+-Tree
 
 # Softwarearchitektur:
  
