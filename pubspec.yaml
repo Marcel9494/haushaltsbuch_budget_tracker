@@ -37,7 +37,7 @@ dependencies:
   supabase_flutter: ^2.10.3
   flutter_bloc: ^9.1.1
   rounded_loading_button: ^2.1.0
-  auth_buttons: ^3.0.3
+  flutter_svg: ^2.0.10
   another_flushbar: ^1.12.32
   email_validator: ^2.1.17
   page_transition: ^2.2.1
@@ -108,6 +108,7 @@ flutter:
     - assets/icons/app_icon.png
     - assets/icons/app_icon_circle.png
     - assets/icons/app_icon_transparent_background.png
+    - assets/icons/google_logo.svg
 
   # An image asset can refer to one or more resolution-specific "variants", see
   # https://flutter.dev/to/resolution-aware-images

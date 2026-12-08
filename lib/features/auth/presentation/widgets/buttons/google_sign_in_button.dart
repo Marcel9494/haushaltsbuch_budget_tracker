@@ -1,20 +1,30 @@
-import 'package:auth_buttons/auth_buttons.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:flutter_svg/flutter_svg.dart';
 
 import '../../../../../blocs/auth/auth_bloc.dart';
 import '../../../../../blocs/auth/auth_event.dart';
 import '../../../../../blocs/auth/auth_state.dart';
 import '../../../../../core/utils/app_flushbar.dart';
+import '../../../../../core/utils/app_theme_colors.dart';
 import '../../../../../core/utils/dialogs/show_terms_of_use_dialog.dart';
 import '../../../../../data/enums/auth_action_type.dart';
 import '../../../../../l10n/app_localizations.dart';
 
+/// Google-Button für die Authentifizierung.
+///
+/// Das Google-Logo steht immer ganz links, der Text bleibt mittig im Button.
+/// Farben richten sich nach den Google-Branding-Richtlinien für Light- und Dark-Mode.
 class GoogleSignInButton extends StatelessWidget {
+  static const double _defaultHeight = 48.0;
+  static const double _logoSize = 20.0;
+  static const double _horizontalPadding = 16.0;
+  static const String _googleLogoAsset = 'assets/icons/google_logo.svg';
+
   final String text;
   final bool upgradeAccount;
 
-  /// Wenn gesetzt, nimmt der Button die volle Breite mit dieser Höhe ein.
+  /// Höhe des Buttons, der Button nimmt immer die volle Breite ein.
   final double? height;
 
   const GoogleSignInButton({
@@ -44,26 +54,53 @@ class GoogleSignInButton extends StatelessWidget {
   Widget build(BuildContext context) {
     final t = AppLocalizations.of(context);
 
-    Widget button = GoogleAuthButton(
-      text: text,
-      onPressed: () => _onPressed(context),
-      style: AuthButtonStyle(
-        buttonType: AuthButtonType.secondary,
-        borderRadius: 12.0,
-        textStyle: const TextStyle(
-          fontSize: 16.0,
-          fontWeight: FontWeight.w600,
+    final theme = Theme.of(context);
+    final backgroundColor = theme.isDark ? const Color(0xFF131314) : Colors.white;
+    final borderColor = theme.isDark ? const Color(0xFF8E918F) : const Color(0xFF747775);
+    final foregroundColor = theme.isDark ? const Color(0xFFE3E3E3) : const Color(0xFF1F1F1F);
+
+    final button = SizedBox(
+      width: double.infinity,
+      height: height ?? _defaultHeight,
+      child: OutlinedButton(
+        onPressed: () => _onPressed(context),
+        style: OutlinedButton.styleFrom(
+          backgroundColor: backgroundColor,
+          foregroundColor: foregroundColor,
+          side: BorderSide(color: borderColor),
+          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12.0)),
+          padding: const EdgeInsets.symmetric(horizontal: _horizontalPadding),
+        ),
+        child: Stack(
+          alignment: Alignment.center,
+          children: [
+            Align(
+              alignment: AlignmentDirectional.centerStart,
+              child: SvgPicture.asset(
+                _googleLogoAsset,
+                width: _logoSize,
+                height: _logoSize,
+              ),
+            ),
+            // Seitlicher Abstand, damit ein langer Text nie unter das Logo läuft.
+            Padding(
+              padding: const EdgeInsets.symmetric(horizontal: _logoSize + 12.0),
+              child: Text(
+                text,
+                textAlign: TextAlign.center,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: TextStyle(
+                  color: foregroundColor,
+                  fontSize: 16.0,
+                  fontWeight: FontWeight.w600,
+                ),
+              ),
+            ),
+          ],
         ),
       ),
     );
-
-    if (height != null) {
-      button = SizedBox(
-        width: double.infinity,
-        height: height,
-        child: button,
-      );
-    }
 
     return BlocListener<AuthBloc, AuthState>(
       listenWhen: (previous, current) => current is AuthFailure && current.action == _action,
