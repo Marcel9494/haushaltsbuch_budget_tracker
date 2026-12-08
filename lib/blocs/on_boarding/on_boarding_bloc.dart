@@ -1,5 +1,7 @@
 import 'package:flutter_bloc/flutter_bloc.dart';
 
+import '../../data/models/account.dart';
+import '../../data/models/category.dart';
 import '../../data/repositories/account_repository.dart';
 import '../../data/repositories/category_repository.dart';
 import '../../data/repositories/dashboard_element_repository.dart';
@@ -26,20 +28,45 @@ class OnboardingBloc extends Bloc<OnboardingEvent, OnboardingState> {
     RunOnboarding event,
     Emitter<OnboardingState> emit,
   ) async {
+    final userId = userRepository.loadCurrentUserId()!;
+
+    final startCategories = event.onboardingCategories
+        .where((category) => category.isSelected)
+        .map(
+          (category) => Category(
+            userId: userId,
+            categoryName: category.categoryName,
+            categoryType: category.categoryType,
+          ),
+        )
+        .toList();
+
+    final startAccounts = event.onboardingAccounts
+        .where((account) => account.isSelected)
+        .map(
+          (account) => Account(
+            userId: userId,
+            name: account.accountName,
+            accountType: account.accountType,
+            balance: account.balance,
+          ),
+        )
+        .toList();
+
     await Future.delayed(const Duration(milliseconds: 400));
 
-    await categoryRepository.createCategories(event.startCategories);
+    await categoryRepository.createCategories(startCategories);
     emit(state.copyWith(step: 1, message: 'accounts_are_created'));
 
     await Future.delayed(const Duration(milliseconds: 1200));
 
-    await accountRepository.createAccounts(event.startAccounts);
+    await accountRepository.createAccounts(startAccounts);
     emit(state.copyWith(step: 2, message: 'dashboard_elements_are_configured'));
 
     await Future.delayed(const Duration(milliseconds: 1200));
 
     await dashboardRepository.createDashboardElements(event.startDashboardElements);
-    await userRepository.updateUserHasOnboardingCompleted(event.userId, true);
+    await userRepository.updateUserHasOnboardingCompleted(userId, true);
 
     emit(state.copyWith(step: 3, finished: true, message: 'you_are_ready_to_go'));
   }

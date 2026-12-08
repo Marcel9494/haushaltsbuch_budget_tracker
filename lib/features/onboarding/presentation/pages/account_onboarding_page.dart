@@ -10,11 +10,13 @@ import '../../../../data/enums/account_type.dart';
 import '../../../../data/enums/onboarding_progressbar_type.dart';
 import '../../../../data/models/onboarding_account.dart';
 import '../../../../l10n/app_localizations.dart';
-import '../../../bookings/presentation/widgets/buttons/add_button.dart';
 import '../../../shared/presentation/widgets/deco/circular_loading_indicator.dart';
-import '../widgets/cards/onboarding_description_card.dart';
-import '../widgets/cards/selectable_account_card.dart';
+import '../../../shared/presentation/widgets/deco/error_text.dart';
+import '../widgets/buttons/onboarding_add_button.dart';
+import '../widgets/cards/selectable_onboarding_card.dart';
+import '../widgets/deco/onboarding_header.dart';
 import '../widgets/deco/onboarding_progress_bar.dart';
+import '../widgets/layout/onboarding_scaffold.dart';
 import '../widgets/navigation/onboarding_navigation.dart';
 
 class AccountOnboardingPage extends StatefulWidget {
@@ -25,6 +27,8 @@ class AccountOnboardingPage extends StatefulWidget {
 }
 
 class _AccountOnboardingPageState extends State<AccountOnboardingPage> {
+  static const double _horizontalPadding = OnboardingScaffold.horizontalPadding;
+
   final TextEditingController _accountNameController = TextEditingController();
   final ScrollController _accountScrollController = ScrollController();
 
@@ -51,82 +55,94 @@ class _AccountOnboardingPageState extends State<AccountOnboardingPage> {
     return BlocBuilder<OnboardingAccountBloc, OnboardingAccountState>(
       builder: (context, state) {
         if (state is OnboardingAccountLoading) {
-          return CircularLoadingIndicator();
+          return const OnboardingScaffold(child: CircularLoadingIndicator());
         } else if (state is OnboardingAccountsLoaded) {
-          return SafeArea(
-            child: Scaffold(
-              body: Column(
-                children: [
-                  OnboardingProgressBar(
+          return OnboardingScaffold(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                const Padding(
+                  padding: EdgeInsets.fromLTRB(_horizontalPadding, 16.0, _horizontalPadding, 0.0),
+                  child: OnboardingProgressBar(
                     progressBar1State: OnboardingProgressbarType.completed,
                     progressBar2State: OnboardingProgressbarType.active,
                   ),
-                  OnboardingDescriptionCard(
+                ),
+                Padding(
+                  padding: const EdgeInsets.fromLTRB(_horizontalPadding, 24.0, _horizontalPadding, 12.0),
+                  child: OnboardingHeader(
                     title: t.translate('select_accounts'),
-                    descriptionText1: t.translate('select_accounts_description'),
-                    descriptionText2: t.translate('change_accounts_later'),
+                    description: t.translate('select_accounts_description'),
+                    hint: t.translate('change_accounts_later'),
                   ),
-                  Expanded(
-                    child: AnimationLimiter(
-                      child: ListView.builder(
-                        controller: _accountScrollController,
-                        itemCount: state.onboardingAccounts.length,
-                        shrinkWrap: true,
-                        itemBuilder: (context, index) {
-                          return AnimationConfiguration.staggeredList(
-                            position: index,
-                            duration: const Duration(milliseconds: listAnimationDurationInMs),
-                            child: SlideAnimation(
-                              verticalOffset: 40.0,
-                              child: FadeInAnimation(
-                                child: SelectableAccountCard(
-                                  account: state.onboardingAccounts[index],
-                                  onPressed: () => context.read<OnboardingAccountBloc>().add(SelectOnboardingAccount(
-                                        onboardingAccounts: state.onboardingAccounts,
-                                        updatingOnboardingAccount: state.onboardingAccounts[index],
-                                      )),
-                                ),
+                ),
+                Expanded(
+                  child: AnimationLimiter(
+                    child: ListView.builder(
+                      controller: _accountScrollController,
+                      itemCount: state.onboardingAccounts.length,
+                      shrinkWrap: true,
+                      padding: const EdgeInsets.symmetric(horizontal: _horizontalPadding, vertical: 4.0),
+                      itemBuilder: (context, index) {
+                        return AnimationConfiguration.staggeredList(
+                          position: index,
+                          duration: const Duration(milliseconds: listAnimationDurationInMs),
+                          child: SlideAnimation(
+                            verticalOffset: 40.0,
+                            child: FadeInAnimation(
+                              child: SelectableOnboardingCard(
+                                title: state.onboardingAccounts[index].accountName,
+                                isSelected: state.onboardingAccounts[index].isSelected,
+                                onPressed: () => context.read<OnboardingAccountBloc>().add(SelectOnboardingAccount(
+                                      onboardingAccounts: state.onboardingAccounts,
+                                      updatingOnboardingAccount: state.onboardingAccounts[index],
+                                    )),
                               ),
                             ),
-                          );
-                        },
-                      ),
+                          ),
+                        );
+                      },
                     ),
                   ),
-                  const SizedBox(height: 6),
-                  Align(
-                    alignment: Alignment.center,
-                    child: AddButton(
-                      text: t.translate('create_additional_account'),
-                      onPressed: () => showAddAccountDialog(
-                        context,
-                        _accountNameController,
-                        (name) async {
-                          context.read<OnboardingAccountBloc>().add(AddOnboardingAccount(
-                                onboardingAccounts: state.onboardingAccounts,
-                                onboardingAccount:
-                                    OnboardingAccount(accountName: name, accountType: AccountType.account, isSelected: true, balance: 0.0),
-                              ));
-                          _scrollToListEnd();
-                        },
+                ),
+                Padding(
+                  padding: const EdgeInsets.fromLTRB(_horizontalPadding, 8.0, _horizontalPadding, 16.0),
+                  child: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      OnboardingAddButton(
+                        text: t.translate('create_additional_account'),
+                        onPressed: () => showAddAccountDialog(
+                          context,
+                          _accountNameController,
+                          (name) async {
+                            context.read<OnboardingAccountBloc>().add(AddOnboardingAccount(
+                                  onboardingAccounts: state.onboardingAccounts,
+                                  onboardingAccount:
+                                      OnboardingAccount(accountName: name, accountType: AccountType.account, isSelected: true, balance: 0.0),
+                                ));
+                            _scrollToListEnd();
+                          },
+                        ),
                       ),
-                    ),
+                      const SizedBox(height: 12.0),
+                      const OnboardingNavigation(
+                        nextRoute: completedOnboardingRoute,
+                        nextButtonText: 'complete',
+                        showBackRoute: true,
+                        backRoute: dashboardOnboardingRoute,
+                        backButtonText: 'back',
+                      ),
+                    ],
                   ),
-                  OnboardingNavigation(
-                    nextRoute: completedOnboardingRoute,
-                    nextButtonText: 'complete',
-                    showBackRoute: true,
-                    backRoute: dashboardOnboardingRoute,
-                    backButtonText: 'back',
-                  ),
-                ],
-              ),
+                ),
+              ],
             ),
           );
         } else if (state is OnboardingAccountError) {
-          return Center(child: Text(t.translate(state.message)));
+          return OnboardingScaffold(child: ErrorText(errorMessage: state.message));
         }
-        return SizedBox.shrink();
+        return const SizedBox.shrink();
       },
     );
   }

@@ -1,21 +1,25 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_staggered_animations/flutter_staggered_animations.dart';
-import 'package:haushaltsbuch_budget_tracker/core/consts/route_consts.dart';
-import 'package:haushaltsbuch_budget_tracker/core/utils/dialogs/show_add_category_dialog.dart';
-import 'package:haushaltsbuch_budget_tracker/data/enums/onboarding_progressbar_type.dart';
-import 'package:haushaltsbuch_budget_tracker/features/onboarding/presentation/widgets/cards/onboarding_description_card.dart';
 
 import '../../../../blocs/onboarding_category/onboarding_category_bloc.dart';
 import '../../../../core/consts/animation_consts.dart';
+import '../../../../core/consts/route_consts.dart';
+import '../../../../core/utils/dialogs/show_add_category_dialog.dart';
 import '../../../../data/enums/category_type.dart';
+import '../../../../data/enums/onboarding_progressbar_type.dart';
 import '../../../../data/models/onboarding_category.dart';
 import '../../../../l10n/app_localizations.dart';
-import '../../../bookings/presentation/widgets/buttons/add_button.dart';
 import '../../../shared/presentation/widgets/deco/circular_loading_indicator.dart';
-import '../widgets/cards/selectable_category_card.dart';
+import '../../../shared/presentation/widgets/deco/error_text.dart';
+import '../widgets/buttons/onboarding_add_button.dart';
+import '../widgets/cards/selectable_onboarding_card.dart';
+import '../widgets/deco/onboarding_header.dart';
 import '../widgets/deco/onboarding_progress_bar.dart';
+import '../widgets/layout/onboarding_scaffold.dart';
 import '../widgets/navigation/onboarding_navigation.dart';
+import '../widgets/navigation/onboarding_tab.dart';
+import '../widgets/navigation/onboarding_tab_bar.dart';
 
 class CategoryOnboardingPage extends StatefulWidget {
   const CategoryOnboardingPage({super.key});
@@ -25,6 +29,8 @@ class CategoryOnboardingPage extends StatefulWidget {
 }
 
 class _CategoryOnboardingPageState extends State<CategoryOnboardingPage> with SingleTickerProviderStateMixin {
+  static const double _horizontalPadding = OnboardingScaffold.horizontalPadding;
+
   late CategoryType _selectedCategoryType = CategoryType.expense;
   late TabController _tabController;
   final TextEditingController _categorieNameController = TextEditingController();
@@ -75,30 +81,37 @@ class _CategoryOnboardingPageState extends State<CategoryOnboardingPage> with Si
     return BlocBuilder<OnboardingCategoryBloc, OnboardingCategoryState>(
       builder: (context, state) {
         if (state is OnboardingCategoryLoading) {
-          return CircularLoadingIndicator();
+          return const OnboardingScaffold(child: CircularLoadingIndicator());
         } else if (state is OnboardingCategoriesLoaded) {
           List<OnboardingCategory> expenseOnboardingCategories =
               state.onboardingCategories.where((onboardingCategory) => onboardingCategory.categoryType.name == CategoryType.expense.name).toList();
           List<OnboardingCategory> incomeOnboardingCategories =
               state.onboardingCategories.where((onboardingCategory) => onboardingCategory.categoryType.name == CategoryType.income.name).toList();
-          return SafeArea(
-            child: Scaffold(
-              body: DefaultTabController(
-                initialIndex: 0,
-                length: 2,
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    OnboardingProgressBar(
+          return OnboardingScaffold(
+            child: DefaultTabController(
+              initialIndex: 0,
+              length: 2,
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  const Padding(
+                    padding: EdgeInsets.fromLTRB(_horizontalPadding, 16.0, _horizontalPadding, 0.0),
+                    child: OnboardingProgressBar(
                       progressBar1State: OnboardingProgressbarType.active,
                       progressBar2State: OnboardingProgressbarType.notCompleted,
                     ),
-                    OnboardingDescriptionCard(
+                  ),
+                  Padding(
+                    padding: const EdgeInsets.fromLTRB(_horizontalPadding, 24.0, _horizontalPadding, 16.0),
+                    child: OnboardingHeader(
                       title: t.translate('select_categories'),
-                      descriptionText1: t.translate('select_categories_description'),
-                      descriptionText2: t.translate('change_categories_later'),
+                      description: t.translate('select_categories_description'),
+                      hint: t.translate('change_categories_later'),
                     ),
-                    TabBar(
+                  ),
+                  Padding(
+                    padding: const EdgeInsets.symmetric(horizontal: _horizontalPadding),
+                    child: OnboardingTabBar(
                       controller: _tabController,
                       onTap: (index) {
                         setState(() {
@@ -106,120 +119,105 @@ class _CategoryOnboardingPageState extends State<CategoryOnboardingPage> with Si
                         });
                       },
                       tabs: <Widget>[
-                        Padding(
-                          padding: const EdgeInsets.symmetric(vertical: 12.0),
-                          child: Row(
-                            mainAxisAlignment: MainAxisAlignment.center,
-                            children: [
-                              Icon(Icons.remove_rounded),
-                              SizedBox(width: 8.0),
-                              Text(t.translate('expenses')),
-                            ],
-                          ),
+                        OnboardingTab(
+                          icon: const Icon(Icons.remove_rounded, size: 18.0),
+                          label: t.translate('expenses'),
                         ),
-                        Padding(
-                          padding: const EdgeInsets.symmetric(vertical: 12.0),
-                          child: Row(
-                            mainAxisAlignment: MainAxisAlignment.center,
-                            children: [
-                              Icon(Icons.add_rounded),
-                              SizedBox(width: 8.0),
-                              Text(t.translate('revenue')),
-                            ],
-                          ),
+                        OnboardingTab(
+                          icon: const Icon(Icons.add_rounded, size: 18.0),
+                          label: t.translate('revenue'),
                         ),
                       ],
                     ),
-                    const SizedBox(height: 12),
-                    Expanded(
-                      child: TabBarView(
-                        controller: _tabController,
-                        children: <Widget>[
-                          AnimationLimiter(
-                            child: ListView.builder(
-                              controller: _expensesScrollController,
-                              itemCount: expenseOnboardingCategories.length,
-                              shrinkWrap: true,
-                              itemBuilder: (context, index) {
-                                return AnimationConfiguration.staggeredList(
-                                  position: index,
-                                  duration: const Duration(milliseconds: listAnimationDurationInMs),
-                                  child: SlideAnimation(
-                                    verticalOffset: 40.0,
-                                    child: FadeInAnimation(
-                                      child: SelectableCategoryCard(
-                                        category: expenseOnboardingCategories[index],
-                                        onPressed: () => context.read<OnboardingCategoryBloc>().add(SelectOnboardingCategory(
-                                              onboardingCategories: state.onboardingCategories,
-                                              updatingOnboardingCategory: expenseOnboardingCategories[index],
-                                            )),
-                                      ),
-                                    ),
-                                  ),
-                                );
-                              },
-                            ),
-                          ),
-                          AnimationLimiter(
-                            child: ListView.builder(
-                              controller: _incomeScrollController,
-                              itemCount: incomeOnboardingCategories.length,
-                              shrinkWrap: true,
-                              itemBuilder: (context, index) {
-                                return AnimationConfiguration.staggeredList(
-                                  position: index,
-                                  duration: const Duration(milliseconds: listAnimationDurationInMs),
-                                  child: SlideAnimation(
-                                    verticalOffset: 40.0,
-                                    child: FadeInAnimation(
-                                      child: SelectableCategoryCard(
-                                        category: incomeOnboardingCategories[index],
-                                        onPressed: () => context.read<OnboardingCategoryBloc>().add(SelectOnboardingCategory(
-                                              onboardingCategories: state.onboardingCategories,
-                                              updatingOnboardingCategory: incomeOnboardingCategories[index],
-                                            )),
-                                      ),
-                                    ),
-                                  ),
-                                );
-                              },
-                            ),
-                          ),
-                        ],
-                      ),
-                    ),
-                    const SizedBox(height: 6),
-                    Align(
-                      alignment: Alignment.center,
-                      child: AddButton(
-                        text: t.translate('create_additional_category'),
-                        onPressed: () => showAddCategoryDialog(
-                          context,
-                          _categorieNameController,
-                          (name) async {
-                            context.read<OnboardingCategoryBloc>().add(AddOnboardingCategory(
-                                  onboardingCategories: state.onboardingCategories,
-                                  onboardingCategory: OnboardingCategory(categoryName: name, categoryType: _selectedCategoryType, isSelected: true),
-                                ));
-                            _scrollToListEnd();
-                          },
+                  ),
+                  const SizedBox(height: 8.0),
+                  Expanded(
+                    child: TabBarView(
+                      controller: _tabController,
+                      children: <Widget>[
+                        _buildCategoryList(
+                          state: state,
+                          categories: expenseOnboardingCategories,
+                          scrollController: _expensesScrollController,
                         ),
-                      ),
+                        _buildCategoryList(
+                          state: state,
+                          categories: incomeOnboardingCategories,
+                          scrollController: _incomeScrollController,
+                        ),
+                      ],
                     ),
-                    OnboardingNavigation(
-                      nextRoute: dashboardOnboardingRoute,
-                      nextButtonText: 'continue',
+                  ),
+                  Padding(
+                    padding: const EdgeInsets.fromLTRB(_horizontalPadding, 8.0, _horizontalPadding, 16.0),
+                    child: Column(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        OnboardingAddButton(
+                          text: t.translate('create_additional_category'),
+                          onPressed: () => showAddCategoryDialog(
+                            context,
+                            _categorieNameController,
+                            (name) async {
+                              context.read<OnboardingCategoryBloc>().add(AddOnboardingCategory(
+                                    onboardingCategories: state.onboardingCategories,
+                                    onboardingCategory: OnboardingCategory(categoryName: name, categoryType: _selectedCategoryType, isSelected: true),
+                                  ));
+                              _scrollToListEnd();
+                            },
+                          ),
+                        ),
+                        const SizedBox(height: 12.0),
+                        const OnboardingNavigation(
+                          nextRoute: dashboardOnboardingRoute,
+                          nextButtonText: 'continue',
+                        ),
+                      ],
                     ),
-                  ],
-                ),
+                  ),
+                ],
               ),
             ),
           );
         } else if (state is OnboardingCategoryError) {
-          return Center(child: Text(t.translate(state.message)));
+          return OnboardingScaffold(child: ErrorText(errorMessage: state.message));
         }
-        return SizedBox.shrink();
+        return const SizedBox.shrink();
       },
+    );
+  }
+
+  Widget _buildCategoryList({
+    required OnboardingCategoriesLoaded state,
+    required List<OnboardingCategory> categories,
+    required ScrollController scrollController,
+  }) {
+    return AnimationLimiter(
+      child: ListView.builder(
+        controller: scrollController,
+        itemCount: categories.length,
+        shrinkWrap: true,
+        padding: const EdgeInsets.symmetric(horizontal: _horizontalPadding, vertical: 4.0),
+        itemBuilder: (context, index) {
+          return AnimationConfiguration.staggeredList(
+            position: index,
+            duration: const Duration(milliseconds: listAnimationDurationInMs),
+            child: SlideAnimation(
+              verticalOffset: 40.0,
+              child: FadeInAnimation(
+                child: SelectableOnboardingCard(
+                  title: categories[index].categoryName,
+                  isSelected: categories[index].isSelected,
+                  onPressed: () => context.read<OnboardingCategoryBloc>().add(SelectOnboardingCategory(
+                        onboardingCategories: state.onboardingCategories,
+                        updatingOnboardingCategory: categories[index],
+                      )),
+                ),
+              ),
+            ),
+          );
+        },
+      ),
     );
   }
 }

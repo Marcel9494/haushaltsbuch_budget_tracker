@@ -231,6 +231,7 @@ const Map<String, String> de = {
   'onboarding_step_active': 'Aktiv',
   'onboarding_step_completed': 'Abgeschlossen',
   'onboarding_step_not_completed': 'Nicht abgeschlossen',
+  'onboarding_step_indicator': 'Schritt {current} von {total}',
   'general': 'Allgemein',
   'today': 'Heute',
   'goal_achieved': 'Ziel erreicht',

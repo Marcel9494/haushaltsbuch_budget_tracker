@@ -23,6 +23,7 @@ import 'blocs/booking/booking_bloc.dart';
 import 'blocs/budget/budget_bloc.dart';
 import 'blocs/category/category_bloc.dart';
 import 'blocs/dashboard_element/dashboard_element_bloc.dart';
+import 'blocs/dashboard_element/dashboard_element_event.dart';
 import 'blocs/goal/goal_bloc.dart';
 import 'blocs/moneybook_import/moneybook_import_bloc.dart';
 import 'blocs/onboarding_account/onboarding_account_bloc.dart';
@@ -476,7 +477,10 @@ class _MyAppState extends State<MyApp> {
           upgradeAccountRoute: (context) => const UpgradeAccountPage(),
           updateDashboardRoute: (context) => const UpdateDashboardPage(),
           categoryOnboardingRoute: (context) => const CategoryOnboardingPage(),
-          dashboardOnboardingRoute: (context) => const DashboardOnboardingPage(),
+          dashboardOnboardingRoute: (context) => BlocProvider(
+                create: (context) => DashboardElementBloc(DashboardElementRepository())..add(LoadDashboardElements()),
+                child: const DashboardOnboardingPage(),
+              ),
           accountOnboardingRoute: (context) => const AccountOnboardingPage(),
           aboveRoute: (context) => const AbovePage(),
           imprintRoute: (context) => const ImprintPage(),
