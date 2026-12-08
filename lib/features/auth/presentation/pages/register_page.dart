@@ -143,7 +143,7 @@ class _RegisterPageState extends State<RegisterPage> {
           children: [
             AuthHeader(
               title: t.translate('create_account'),
-              subtitle: t.translate('authRegisterSubtitle'),
+              subtitle: t.translate('auth_register_subtitle'),
             ),
             const SizedBox(height: 20.0),
             BlocBuilder<AuthBloc, AuthState>(
@@ -168,7 +168,7 @@ class _RegisterPageState extends State<RegisterPage> {
                               passwordController: _passwordController,
                               textInputAction: TextInputAction.done,
                               autofillHints: const [AutofillHints.newPassword],
-                              helperText: t.translate('authPasswordHelper').replaceAll('{count}', '$minPasswordLength'),
+                              helperText: t.translate('auth_password_helper').replaceAll('{count}', '$minPasswordLength'),
                               onFieldSubmitted: (_) => _onPasswordSubmitted(),
                             ),
                             const SizedBox(height: 16.0),
@@ -201,8 +201,8 @@ class _RegisterPageState extends State<RegisterPage> {
             ),
             const SizedBox(height: 4.0),
             AuthSwitchPrompt(
-              question: t.translate('authAlreadyRegisteredQuestion'),
-              actionText: t.translate('authGoToLogin'),
+              question: t.translate('auth_already_registered_question'),
+              actionText: t.translate('auth_go_to_login'),
               onPressed: () => Navigator.of(context).pushNamedAndRemoveUntil(
                 loginRoute,
                 (route) => false,

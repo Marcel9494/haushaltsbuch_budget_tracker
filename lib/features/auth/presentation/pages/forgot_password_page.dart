@@ -146,7 +146,7 @@ class _ForgotPasswordPageState extends State<ForgotPasswordPage> {
       children: [
         AuthHeader(
           title: t.translate('forgot_password'),
-          subtitle: t.translate('authForgotPasswordSubtitle'),
+          subtitle: t.translate('auth_forgot_password_subtitle'),
         ),
         const SizedBox(height: 20.0),
         BlocBuilder<AuthBloc, AuthState>(
@@ -181,8 +181,8 @@ class _ForgotPasswordPageState extends State<ForgotPasswordPage> {
         ),
         const SizedBox(height: 4.0),
         AuthSwitchPrompt(
-          question: t.translate('authRememberedPasswordQuestion'),
-          actionText: t.translate('authBackToLogin'),
+          question: t.translate('auth_remembered_password_question'),
+          actionText: t.translate('auth_back_to_login'),
           onPressed: _backToLogin,
         ),
       ],
@@ -200,8 +200,8 @@ class _ForgotPasswordPageState extends State<ForgotPasswordPage> {
       children: [
         AuthHeader(
           statusIcon: Icons.mark_email_read_rounded,
-          title: t.translate('authResetEmailSentTitle'),
-          subtitle: t.translate('authResetEmailSentDescription').replaceAll('{email}', _emailController.text.trim()),
+          title: t.translate('auth_reset_email_sent_title'),
+          subtitle: t.translate('auth_reset_email_sent_description').replaceAll('{email}', _emailController.text.trim()),
         ),
         const SizedBox(height: 20.0),
         SizedBox(
@@ -219,7 +219,7 @@ class _ForgotPasswordPageState extends State<ForgotPasswordPage> {
                 fontWeight: FontWeight.w600,
               ),
             ),
-            child: Text(t.translate('authBackToLogin')),
+            child: Text(t.translate('auth_back_to_login')),
           ),
         ),
         const SizedBox(height: 4.0),
@@ -241,8 +241,8 @@ class _ForgotPasswordPageState extends State<ForgotPasswordPage> {
               );
             }
             return AuthSwitchPrompt(
-              question: t.translate('authNoEmailReceivedQuestion'),
-              actionText: t.translate('authResendLink'),
+              question: t.translate('auth_no_email_received_question'),
+              actionText: t.translate('auth_resend_link'),
               onPressed: _resendEmail,
             );
           },

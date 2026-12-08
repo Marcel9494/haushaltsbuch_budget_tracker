@@ -118,8 +118,8 @@ class _LoginPageState extends State<LoginPage> {
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
               AuthHeader(
-                title: t.translate('authLoginTitle'),
-                subtitle: t.translate('authLoginSubtitle'),
+                title: t.translate('auth_login_title'),
+                subtitle: t.translate('auth_login_subtitle'),
               ),
               const SizedBox(height: 20.0),
               BlocBuilder<AuthBloc, AuthState>(
@@ -171,8 +171,8 @@ class _LoginPageState extends State<LoginPage> {
               ),
               const SizedBox(height: 4.0),
               AuthSwitchPrompt(
-                question: t.translate('authNoAccountQuestion'),
-                actionText: t.translate('authGoToRegister'),
+                question: t.translate('auth_no_account_question'),
+                actionText: t.translate('auth_go_to_register'),
                 onPressed: _goToRegister,
               ),
             ],
