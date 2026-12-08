@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
-/// Inhalt eines Tabs in der [OnboardingTabBar]: Icon und Beschriftung nebeneinander.
+/// Inhalt eines Tabs auf den Onboardingseiten: Icon und Beschriftung nebeneinander,
+/// wie bei den Tabs der restlichen App.
 class OnboardingTab extends StatelessWidget {
   final Widget icon;
   final String label;
@@ -14,7 +15,7 @@ class OnboardingTab extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Padding(
-      padding: const EdgeInsets.symmetric(vertical: 10.0),
+      padding: const EdgeInsets.symmetric(vertical: 12.0),
       child: Row(
         mainAxisAlignment: MainAxisAlignment.center,
         children: [

@@ -10,13 +10,12 @@ import '../../../../blocs/onboarding_category/onboarding_category_bloc.dart';
 import '../../../../core/consts/route_consts.dart';
 import '../../../../core/page_arguments/home_page_arguments.dart';
 import '../../../../core/utils/app_icon.dart';
-import '../../../../core/utils/app_theme_colors.dart';
 import '../../../../data/models/dashboard_element.dart';
 import '../../../../data/models/onboarding_dashboard_elements.dart';
 import '../../../../l10n/app_localizations.dart';
 import '../../../shared/presentation/widgets/deco/circular_loading_indicator.dart';
 import '../../../shared/presentation/widgets/deco/error_text.dart';
-import '../widgets/layout/onboarding_scaffold.dart';
+import '../widgets/cards/onboarding_steps_card.dart';
 
 class CompletedOnboardingPage extends StatefulWidget {
   const CompletedOnboardingPage({super.key});
@@ -26,7 +25,9 @@ class CompletedOnboardingPage extends StatefulWidget {
 }
 
 class _CompletedOnboardingPageState extends State<CompletedOnboardingPage> {
-  static const double _indicatorRadius = 112.0;
+  static const double _indicatorRadius = 88.0;
+  static const double _appIconSize = 112.0;
+  static const double _maxContentWidth = 480.0;
 
   final List<DashboardElement> startDashboardElements = [];
   bool _onboardingStarted = false;
@@ -78,12 +79,12 @@ class _CompletedOnboardingPageState extends State<CompletedOnboardingPage> {
     return BlocBuilder<OnboardingCategoryBloc, OnboardingCategoryState>(
       builder: (context, categoryState) {
         if (categoryState is OnboardingCategoryError) {
-          return OnboardingScaffold(child: ErrorText(errorMessage: categoryState.message));
+          return Scaffold(body: ErrorText(errorMessage: categoryState.message));
         }
         return BlocBuilder<OnboardingAccountBloc, OnboardingAccountState>(
           builder: (context, accountState) {
             if (accountState is OnboardingAccountError) {
-              return OnboardingScaffold(child: ErrorText(errorMessage: accountState.message));
+              return Scaffold(body: ErrorText(errorMessage: accountState.message));
             }
             if (categoryState is OnboardingCategoriesLoaded && accountState is OnboardingAccountsLoaded) {
               WidgetsBinding.instance.addPostFrameCallback((_) {
@@ -114,63 +115,84 @@ class _CompletedOnboardingPageState extends State<CompletedOnboardingPage> {
                   }
                 },
                 builder: (context, state) {
-                  return OnboardingScaffold(
-                    child: _buildProgress(context, state),
+                  return Scaffold(
+                    body: SafeArea(
+                      child: _buildProgress(context, state, categoryState, accountState),
+                    ),
                   );
                 },
               );
             }
-            return const OnboardingScaffold(child: CircularLoadingIndicator());
+            return const Scaffold(body: CircularLoadingIndicator());
           },
         );
       },
     );
   }
 
-  Widget _buildProgress(BuildContext context, OnboardingState state) {
+  Widget _buildProgress(
+    BuildContext context,
+    OnboardingState state,
+    OnboardingCategoriesLoaded categoryState,
+    OnboardingAccountsLoaded accountState,
+  ) {
     final t = AppLocalizations.of(context);
-    final theme = Theme.of(context);
+    final int selectedCategories = categoryState.onboardingCategories.where((category) => category.isSelected).length;
+    final int selectedAccounts = accountState.onboardingAccounts.where((account) => account.isSelected).length;
+
+    String selectedCountText(int count) => t.translate('onboarding_selected_count').replaceAll('{count}', '$count');
 
     return Center(
       child: SingleChildScrollView(
-        padding: const EdgeInsets.symmetric(horizontal: OnboardingScaffold.horizontalPadding, vertical: 24.0),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            CircularPercentIndicator(
-              radius: _indicatorRadius,
-              lineWidth: 10.0,
-              animation: true,
-              percent: state.progress.clamp(0.0, 1.0).toDouble(),
-              animateFromLastPercent: true,
-              center: AppIcon(),
-              circularStrokeCap: CircularStrokeCap.round,
-              progressColor: theme.appAccentColor,
-              backgroundColor: theme.colorScheme.onSurface.withValues(alpha: 0.08),
-            ),
-            const SizedBox(height: 32.0),
-            AnimatedSwitcher(
-              duration: const Duration(milliseconds: 300),
-              transitionBuilder: (child, animation) => FadeTransition(opacity: animation, child: child),
-              child: Text(
-                t.translate(state.message),
-                key: ValueKey(state.message),
-                textAlign: TextAlign.center,
-                style: theme.textTheme.headlineSmall?.copyWith(
-                  fontWeight: FontWeight.w700,
-                  letterSpacing: -0.2,
+        padding: const EdgeInsets.symmetric(horizontal: 16.0, vertical: 24.0),
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(maxWidth: _maxContentWidth),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              CircularPercentIndicator(
+                radius: _indicatorRadius,
+                lineWidth: 10.0,
+                animation: true,
+                percent: state.progress.clamp(0.0, 1.0).toDouble(),
+                animateFromLastPercent: true,
+                center: const AppIcon(width: _appIconSize, height: _appIconSize),
+                circularStrokeCap: CircularStrokeCap.round,
+                progressColor: Colors.cyanAccent.shade700,
+              ),
+              const SizedBox(height: 24.0),
+              AnimatedSwitcher(
+                duration: const Duration(milliseconds: 300),
+                transitionBuilder: (child, animation) => FadeTransition(opacity: animation, child: child),
+                child: Text(
+                  t.translate(state.message),
+                  key: ValueKey(state.message),
+                  textAlign: TextAlign.center,
+                  style: const TextStyle(fontSize: 22.0),
                 ),
               ),
-            ),
-            const SizedBox(height: 8.0),
-            Text(
-              '${(state.progress * 100).round()} %',
-              style: theme.textTheme.bodyMedium?.copyWith(
-                color: theme.appMutedTextColor,
-                fontWeight: FontWeight.w600,
+              const SizedBox(height: 24.0),
+              OnboardingStepsCard(
+                steps: [
+                  (
+                    title: t.translate('onboarding_step_categories'),
+                    subtitle: selectedCountText(selectedCategories),
+                    status: state.statusOfStep(0),
+                  ),
+                  (
+                    title: t.translate('onboarding_step_accounts'),
+                    subtitle: selectedCountText(selectedAccounts),
+                    status: state.statusOfStep(1),
+                  ),
+                  (
+                    title: t.translate('onboarding_step_dashboard'),
+                    subtitle: selectedCountText(startDashboardElements.length),
+                    status: state.statusOfStep(2),
+                  ),
+                ],
               ),
-            ),
-          ],
+            ],
+          ),
         ),
       ),
     );

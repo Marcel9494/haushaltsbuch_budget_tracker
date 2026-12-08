@@ -1,14 +1,16 @@
 import 'package:flutter/material.dart';
 
-import '../../../../../core/utils/app_theme_colors.dart';
 import '../../../../../data/enums/onboarding_progressbar_type.dart';
 import '../../../../../l10n/app_localizations.dart';
 
-/// Fortschrittsanzeige des Onboardings mit Schrittangabe ("Schritt 1 von 2") und segmentiertem Balken.
+/// Fortschrittsanzeige des Onboardings für den unteren Bereich der AppBar (`AppBar.bottom`).
 ///
+/// Zeigt die Schritte als schmale Balken in den Farben aus [OnboardingProgressbarType]
+/// und rechts daneben die Schrittangabe ("Schritt 1 von 2").
 /// Der aktive Schritt füllt sich beim Öffnen der Seite animiert auf.
-class OnboardingProgressBar extends StatelessWidget {
-  static const double _barHeight = 6.0;
+class OnboardingProgressBar extends StatelessWidget implements PreferredSizeWidget {
+  static const double _height = 28.0;
+  static const double _barHeight = 4.0;
   static const double _barSpacing = 6.0;
   static const Duration _fillDuration = Duration(milliseconds: 700);
 
@@ -32,45 +34,48 @@ class OnboardingProgressBar extends StatelessWidget {
   }
 
   @override
+  Size get preferredSize => const Size.fromHeight(_height);
+
+  @override
   Widget build(BuildContext context) {
     final t = AppLocalizations.of(context);
-    final theme = Theme.of(context);
 
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Text(
-          t.translate('onboarding_step_indicator').replaceAll('{current}', '$_currentStep').replaceAll('{total}', '${_steps.length}'),
-          style: theme.textTheme.labelLarge?.copyWith(
-            color: theme.appMutedTextColor,
-            fontWeight: FontWeight.w600,
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(16.0, 0.0, 16.0, 12.0),
+      child: Row(
+        children: [
+          Expanded(
+            child: Row(
+              children: [
+                for (int i = 0; i < _steps.length; i++) ...[
+                  if (i > 0) const SizedBox(width: _barSpacing),
+                  Expanded(child: _buildSegment(_steps[i])),
+                ],
+              ],
+            ),
           ),
-        ),
-        const SizedBox(height: 8.0),
-        Row(
-          children: [
-            for (int i = 0; i < _steps.length; i++) ...[
-              if (i > 0) const SizedBox(width: _barSpacing),
-              Expanded(child: _buildSegment(theme, _steps[i])),
-            ],
-          ],
-        ),
-      ],
+          const SizedBox(width: 12.0),
+          Text(
+            t.translate('onboarding_step_indicator').replaceAll('{current}', '$_currentStep').replaceAll('{total}', '${_steps.length}'),
+            style: const TextStyle(
+              color: Colors.white54,
+              fontSize: 12.0,
+              fontWeight: FontWeight.w600,
+            ),
+          ),
+        ],
+      ),
     );
   }
 
-  Widget _buildSegment(ThemeData theme, OnboardingProgressbarType stepState) {
-    final double fillFactor = switch (stepState) {
-      OnboardingProgressbarType.completed => 1.0,
-      OnboardingProgressbarType.active => 1.0,
-      OnboardingProgressbarType.notCompleted => 0.0,
-    };
+  Widget _buildSegment(OnboardingProgressbarType stepState) {
+    final double fillFactor = stepState == OnboardingProgressbarType.notCompleted ? 0.0 : 1.0;
 
     return ClipRRect(
       borderRadius: BorderRadius.circular(_barHeight / 2),
       child: Container(
         height: _barHeight,
-        color: theme.colorScheme.onSurface.withValues(alpha: 0.12),
+        color: Colors.white12,
         alignment: Alignment.centerLeft,
         child: TweenAnimationBuilder<double>(
           // Nur der aktive Schritt füllt sich animiert, abgeschlossene Schritte sind sofort voll.
@@ -81,12 +86,7 @@ class OnboardingProgressBar extends StatelessWidget {
             return FractionallySizedBox(
               widthFactor: value,
               heightFactor: 1.0,
-              child: DecoratedBox(
-                decoration: BoxDecoration(
-                  color: theme.appAccentColor,
-                  borderRadius: BorderRadius.circular(_barHeight / 2),
-                ),
-              ),
+              child: ColoredBox(color: stepState.color),
             );
           },
         ),

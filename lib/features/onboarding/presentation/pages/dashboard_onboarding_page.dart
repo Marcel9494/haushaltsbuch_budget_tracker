@@ -13,14 +13,12 @@ import '../../../../l10n/app_localizations.dart';
 import '../../../dashboard/presentation/widgets/cards/home_grid_item_card.dart';
 import '../../../shared/presentation/widgets/deco/circular_loading_indicator.dart';
 import '../../../shared/presentation/widgets/deco/error_text.dart';
-import '../widgets/deco/onboarding_header.dart';
+import '../widgets/cards/onboarding_info_card.dart';
 import '../widgets/deco/onboarding_progress_bar.dart';
-import '../widgets/layout/onboarding_scaffold.dart';
 import '../widgets/navigation/onboarding_navigation.dart';
 import '../widgets/navigation/onboarding_tab.dart';
-import '../widgets/navigation/onboarding_tab_bar.dart';
 
-/// Auswahl der Start-Dashboard-Elemente im Onboarding.
+/// Auswahl der Start-Dashboard-Elemente im Onboarding, aufgebaut wie die Seite "Dashboard bearbeiten".
 ///
 /// Der [DashboardElementBloc] wird beim Aufruf der Route in `main.dart` bereitgestellt.
 class DashboardOnboardingPage extends StatefulWidget {
@@ -31,8 +29,6 @@ class DashboardOnboardingPage extends StatefulWidget {
 }
 
 class _DashboardOnboardingPageState extends State<DashboardOnboardingPage> with SingleTickerProviderStateMixin {
-  static const double _horizontalPadding = OnboardingScaffold.horizontalPadding;
-
   late DashboardElementType _selectedDashboardElementType = DashboardElementType.general;
   late TabController _tabController;
 
@@ -69,52 +65,48 @@ class _DashboardOnboardingPageState extends State<DashboardOnboardingPage> with 
   @override
   Widget build(BuildContext context) {
     final t = AppLocalizations.of(context);
-    return OnboardingScaffold(
-      child: DefaultTabController(
+    return Scaffold(
+      appBar: AppBar(
+        title: Text(t.translate('configure_dashboard')),
+        bottom: const OnboardingProgressBar(
+          progressBar1State: OnboardingProgressbarType.completed,
+          progressBar2State: OnboardingProgressbarType.active,
+        ),
+      ),
+      body: DefaultTabController(
         initialIndex: 0,
         length: 3,
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            const Padding(
-              padding: EdgeInsets.fromLTRB(_horizontalPadding, 16.0, _horizontalPadding, 0.0),
-              child: OnboardingProgressBar(
-                progressBar1State: OnboardingProgressbarType.completed,
-                progressBar2State: OnboardingProgressbarType.active,
-              ),
-            ),
             Padding(
-              padding: const EdgeInsets.fromLTRB(_horizontalPadding, 24.0, _horizontalPadding, 16.0),
-              child: OnboardingHeader(
-                title: t.translate('configure_dashboard'),
+              padding: const EdgeInsets.fromLTRB(12.0, 4.0, 12.0, 4.0),
+              child: OnboardingInfoCard(
                 description: t.translate('configure_dashboard_description'),
                 hint: t.translate('configure_dashboard_later'),
               ),
             ),
-            Padding(
-              padding: const EdgeInsets.symmetric(horizontal: _horizontalPadding),
-              child: OnboardingTabBar(
-                controller: _tabController,
-                onTap: (index) {
-                  _onTabChanged();
-                },
-                tabs: <Widget>[
-                  OnboardingTab(
-                    icon: const FaIcon(FontAwesomeIcons.barsStaggered, size: 14.0),
-                    label: t.translate(DashboardElementType.general.name),
-                  ),
-                  OnboardingTab(
-                    icon: const FaIcon(FontAwesomeIcons.calendarDays, size: 14.0),
-                    label: t.translate(DashboardElementType.month.name),
-                  ),
-                  OnboardingTab(
-                    icon: const FaIcon(FontAwesomeIcons.calendar, size: 14.0),
-                    label: t.translate(DashboardElementType.year.name),
-                  ),
-                ],
-              ),
+            TabBar(
+              controller: _tabController,
+              onTap: (index) {
+                _onTabChanged();
+              },
+              tabs: <Widget>[
+                OnboardingTab(
+                  icon: const FaIcon(FontAwesomeIcons.barsStaggered, size: 16.0),
+                  label: t.translate(DashboardElementType.general.name),
+                ),
+                OnboardingTab(
+                  icon: const FaIcon(FontAwesomeIcons.calendarDays, size: 16.0),
+                  label: t.translate(DashboardElementType.month.name),
+                ),
+                OnboardingTab(
+                  icon: const FaIcon(FontAwesomeIcons.calendar, size: 16.0),
+                  label: t.translate(DashboardElementType.year.name),
+                ),
+              ],
             ),
-            const SizedBox(height: 16.0),
+            const SizedBox(height: 12.0),
             Expanded(
               child: BlocBuilder<DashboardElementBloc, DashboardElementState>(
                 builder: (context, state) {
@@ -127,7 +119,6 @@ class _DashboardOnboardingPageState extends State<DashboardOnboardingPage> with 
                     filteredDashboardElementList.sort((a, b) => a.defaultOrder.compareTo(b.defaultOrder));
                     return GridView.builder(
                       itemCount: filteredDashboardElementList.length,
-                      shrinkWrap: true,
                       // Gleicher Abstand wie auf dem Dashboard, damit die Karten identisch aussehen.
                       padding: const EdgeInsets.fromLTRB(6.0, 0.0, 6.0, 8.0),
                       gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
@@ -165,18 +156,12 @@ class _DashboardOnboardingPageState extends State<DashboardOnboardingPage> with 
                 },
               ),
             ),
-            const Padding(
-              padding: EdgeInsets.fromLTRB(_horizontalPadding, 8.0, _horizontalPadding, 16.0),
-              child: OnboardingNavigation(
-                nextRoute: completedOnboardingRoute,
-                nextButtonText: 'complete',
-                showBackRoute: true,
-                backRoute: dashboardOnboardingRoute,
-                backButtonText: 'back',
-              ),
-            ),
           ],
         ),
+      ),
+      bottomNavigationBar: const OnboardingNavigation(
+        nextRoute: completedOnboardingRoute,
+        nextButtonText: 'complete',
       ),
     );
   }
