@@ -14,7 +14,7 @@ import '../../../../../l10n/app_localizations.dart';
 /// Google-Button für die Authentifizierung.
 ///
 /// Das Google-Logo steht immer ganz links, der Text bleibt mittig im Button.
-/// Farben richten sich nach den Google-Branding-Richtlinien für Light- und Dark-Mode.
+/// Farben entsprechen dem sekundären AuthLoadingButton (z. B. "Weiter als Gast").
 class GoogleSignInButton extends StatelessWidget {
   static const double _defaultHeight = 48.0;
   static const double _logoSize = 20.0;
@@ -55,9 +55,9 @@ class GoogleSignInButton extends StatelessWidget {
     final t = AppLocalizations.of(context);
 
     final theme = Theme.of(context);
-    final backgroundColor = theme.isDark ? const Color(0xFF131314) : Colors.white;
-    final borderColor = theme.isDark ? const Color(0xFF8E918F) : const Color(0xFF747775);
-    final foregroundColor = theme.isDark ? const Color(0xFFE3E3E3) : const Color(0xFF1F1F1F);
+    // Gleiche Farben wie der sekundäre AuthLoadingButton ("Weiter als Gast"), damit beide Buttons zusammenpassen.
+    final backgroundColor = theme.isDark ? Colors.white.withValues(alpha: 0.08) : theme.colorScheme.surfaceContainerHighest;
+    final foregroundColor = theme.colorScheme.onSurface;
 
     final button = SizedBox(
       width: double.infinity,
@@ -67,7 +67,8 @@ class GoogleSignInButton extends StatelessWidget {
         style: OutlinedButton.styleFrom(
           backgroundColor: backgroundColor,
           foregroundColor: foregroundColor,
-          side: BorderSide(color: borderColor),
+          side: BorderSide.none,
+          elevation: 0.0,
           shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12.0)),
           padding: const EdgeInsets.symmetric(horizontal: _horizontalPadding),
         ),
