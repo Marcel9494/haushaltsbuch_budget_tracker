@@ -10,7 +10,7 @@ typedef OnboardingStepItem = ({String title, String subtitle, OnboardingStepStat
 /// Karte mit den einzelnen Schritten beim Abschließen des Onboardings.
 ///
 /// Die Schritte stehen untereinander und sind wie eine Zeitleiste verbunden.
-/// Jeder Schritt zeigt seinen Status: ausstehend (Nummer), läuft (Ladekreis) oder erledigt (Haken).
+/// Jeder Schritt zeigt seinen Status: ausstehend (Nummer und Text), läuft (Ladekreis und Text) oder erledigt (nur Haken).
 class OnboardingStepsCard extends StatelessWidget {
   final List<OnboardingStepItem> steps;
 
@@ -63,9 +63,8 @@ class _OnboardingStepRow extends StatelessWidget {
       };
 
   String get _statusTextKey => switch (step.status) {
-        OnboardingStepStatus.completed => 'onboarding_status_completed',
         OnboardingStepStatus.inProgress => 'onboarding_status_in_progress',
-        OnboardingStepStatus.pending => 'onboarding_status_pending',
+        _ => 'onboarding_status_pending',
       };
 
   @override
@@ -140,29 +139,32 @@ class _OnboardingStepRow extends StatelessWidget {
               ),
             ),
           ),
-          const SizedBox(width: 8.0),
-          Padding(
-            padding: const EdgeInsets.only(top: 5.0),
-            child: Align(
-              alignment: Alignment.topCenter,
-              child: AnimatedContainer(
-                duration: _animationDuration,
-                padding: const EdgeInsets.symmetric(horizontal: 10.0, vertical: 4.0),
-                decoration: BoxDecoration(
-                  color: _statusColor.withAlpha(35),
-                  borderRadius: BorderRadius.circular(20.0),
-                ),
-                child: Text(
-                  t.translate(_statusTextKey),
-                  style: TextStyle(
-                    color: _statusColor,
-                    fontSize: 12.0,
-                    fontWeight: FontWeight.w600,
+          // Bei erledigten Schritten reicht der Haken, dort wird kein Status-Text angezeigt.
+          if (step.status != OnboardingStepStatus.completed) ...[
+            const SizedBox(width: 8.0),
+            Padding(
+              padding: const EdgeInsets.only(top: 5.0),
+              child: Align(
+                alignment: Alignment.topCenter,
+                child: AnimatedContainer(
+                  duration: _animationDuration,
+                  padding: const EdgeInsets.symmetric(horizontal: 10.0, vertical: 4.0),
+                  decoration: BoxDecoration(
+                    color: _statusColor.withAlpha(35),
+                    borderRadius: BorderRadius.circular(20.0),
+                  ),
+                  child: Text(
+                    t.translate(_statusTextKey),
+                    style: TextStyle(
+                      color: _statusColor,
+                      fontSize: 12.0,
+                      fontWeight: FontWeight.w600,
+                    ),
                   ),
                 ),
               ),
             ),
-          ),
+          ],
         ],
       ),
     );

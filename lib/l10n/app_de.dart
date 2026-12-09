@@ -240,7 +240,6 @@ const Map<String, String> de = {
   'onboarding_dashboard_set_up': 'Dashboard eingerichtet',
   'onboarding_status_pending': 'Ausstehend',
   'onboarding_status_in_progress': 'Läuft',
-  'onboarding_status_completed': 'Erledigt',
   'onboarding_go_to_app': 'Los geht\'s',
   'onboarding_setting_up': 'Wird eingerichtet …',
   'onboarding_running_description': 'Einen Moment, wir richten alles für dich ein.',

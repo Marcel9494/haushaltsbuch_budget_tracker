@@ -241,7 +241,6 @@ const Map<String, String> en = {
   'onboarding_dashboard_set_up': 'Dashboard set up',
   'onboarding_status_pending': 'Pending',
   'onboarding_status_in_progress': 'In progress',
-  'onboarding_status_completed': 'Done',
   'onboarding_go_to_app': 'Let\'s go',
   'onboarding_setting_up': 'Setting up …',
   'onboarding_running_description': 'One moment, we are setting everything up for you.',
