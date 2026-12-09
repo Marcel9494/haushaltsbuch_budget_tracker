@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
 
 import '../../../../../core/consts/animation_consts.dart';
-import '../../../../../core/utils/app_theme_colors.dart';
+import '../../../../../core/widgets/accent_glow_background.dart';
 
 /// Gemeinsames Grundgerüst der Authentifizierungsseiten.
 ///
@@ -116,8 +116,6 @@ class _AuthScaffoldState extends State<AuthScaffold> with SingleTickerProviderSt
 
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    final accentColor = theme.appAccentColor;
     final bool isKeyboardOpen = _isKeyboardOpen(context);
     final double iconSize = _iconSize;
 
@@ -131,25 +129,7 @@ class _AuthScaffoldState extends State<AuthScaffold> with SingleTickerProviderSt
         onTap: () => FocusScope.of(context).unfocus(),
         child: Stack(
           children: [
-            Positioned(
-              top: -220.0,
-              left: -120.0,
-              right: -120.0,
-              height: 520.0,
-              child: IgnorePointer(
-                child: DecoratedBox(
-                  decoration: BoxDecoration(
-                    gradient: RadialGradient(
-                      radius: 0.5,
-                      colors: [
-                        accentColor.withValues(alpha: theme.isDark ? 0.16 : 0.12),
-                        accentColor.withValues(alpha: 0.0),
-                      ],
-                    ),
-                  ),
-                ),
-              ),
-            ),
+            const AccentGlowBackground(),
             SafeArea(
               child: LayoutBuilder(
                 builder: (context, constraints) {

@@ -11,6 +11,7 @@ import '../../../../core/consts/onboarding_style_consts.dart';
 import '../../../../core/consts/route_consts.dart';
 import '../../../../core/page_arguments/home_page_arguments.dart';
 import '../../../../core/utils/app_icon.dart';
+import '../../../../core/widgets/accent_glow_background.dart';
 import '../../../../data/enums/category_type.dart';
 import '../../../../data/models/dashboard_element.dart';
 import '../../../../data/models/onboarding_dashboard_elements.dart';
@@ -116,8 +117,14 @@ class _CompletedOnboardingPageState extends State<CompletedOnboardingPage> {
                 builder: (context, state) {
                   final t = AppLocalizations.of(context);
                   return Scaffold(
-                    body: SafeArea(
-                      child: _buildProgress(context, state, categoryState),
+                    // Leichter Cyan-Verlauf im Hintergrund wie auf den Authentifizierungsseiten.
+                    body: Stack(
+                      children: [
+                        const AccentGlowBackground(),
+                        SafeArea(
+                          child: _buildProgress(context, state, categoryState),
+                        ),
+                      ],
                     ),
                     bottomNavigationBar: OnboardingPrimaryButton(
                       text: state.finished ? t.translate('onboarding_go_to_app') : t.translate('onboarding_setting_up'),
@@ -130,7 +137,14 @@ class _CompletedOnboardingPageState extends State<CompletedOnboardingPage> {
                 },
               );
             }
-            return const Scaffold(body: CircularLoadingIndicator());
+            return const Scaffold(
+              body: Stack(
+                children: [
+                  AccentGlowBackground(),
+                  CircularLoadingIndicator(),
+                ],
+              ),
+            );
           },
         );
       },
@@ -184,17 +198,17 @@ class _CompletedOnboardingPageState extends State<CompletedOnboardingPage> {
               OnboardingStepsCard(
                 steps: [
                   (
-                    title: t.translate('onboarding_step_expense_categories'),
+                    title: t.translate('onboarding_expense_categories_created'),
                     subtitle: selectedCountText(selectedCategoriesOfType(CategoryType.expense)),
                     status: state.statusOfStep(0),
                   ),
                   (
-                    title: t.translate('onboarding_step_income_categories'),
+                    title: t.translate('onboarding_income_categories_created'),
                     subtitle: selectedCountText(selectedCategoriesOfType(CategoryType.income)),
                     status: state.statusOfStep(1),
                   ),
                   (
-                    title: t.translate('onboarding_step_dashboard'),
+                    title: t.translate('onboarding_dashboard_set_up'),
                     subtitle: selectedCountText(startDashboardElements.length),
                     status: state.statusOfStep(2),
                   ),
