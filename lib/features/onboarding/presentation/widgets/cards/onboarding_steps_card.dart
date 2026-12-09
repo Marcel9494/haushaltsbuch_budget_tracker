@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../../../../../core/consts/onboarding_style_consts.dart';
 import '../../../../../data/enums/onboarding_step_status.dart';
 import '../../../../../l10n/app_localizations.dart';
 
@@ -9,7 +10,7 @@ typedef OnboardingStepItem = ({String title, String subtitle, OnboardingStepStat
 /// Karte mit den einzelnen Schritten beim Abschließen des Onboardings.
 ///
 /// Die Schritte stehen untereinander und sind wie eine Zeitleiste verbunden.
-/// Jeder Schritt zeigt seinen Status: ausstehend, läuft oder erledigt.
+/// Jeder Schritt zeigt seinen Status: ausstehend (Nummer), läuft (Ladekreis) oder erledigt (Haken).
 class OnboardingStepsCard extends StatelessWidget {
   final List<OnboardingStepItem> steps;
 
@@ -20,32 +21,38 @@ class OnboardingStepsCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Card(
-      child: Padding(
-        padding: const EdgeInsets.all(16.0),
-        child: Column(
-          children: [
-            for (int i = 0; i < steps.length; i++)
-              _OnboardingStepRow(
-                step: steps[i],
-                isLast: i == steps.length - 1,
-              ),
-          ],
-        ),
+    return Container(
+      padding: const EdgeInsets.all(16.0),
+      decoration: BoxDecoration(
+        color: onboardingSurfaceColor,
+        borderRadius: BorderRadius.circular(onboardingCardRadius),
+        border: Border.all(color: onboardingBorderColor),
+      ),
+      child: Column(
+        children: [
+          for (int i = 0; i < steps.length; i++)
+            _OnboardingStepRow(
+              step: steps[i],
+              stepNumber: i + 1,
+              isLast: i == steps.length - 1,
+            ),
+        ],
       ),
     );
   }
 }
 
 class _OnboardingStepRow extends StatelessWidget {
-  static const double _iconSize = 24.0;
+  static const double _indicatorSize = 32.0;
   static const Duration _animationDuration = Duration(milliseconds: 300);
 
   final OnboardingStepItem step;
+  final int stepNumber;
   final bool isLast;
 
   const _OnboardingStepRow({
     required this.step,
+    required this.stepNumber,
     required this.isLast,
   });
 
@@ -70,17 +77,26 @@ class _OnboardingStepRow extends StatelessWidget {
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          // Status-Icon mit Verbindungslinie zum nächsten Schritt
+          // Status-Kreis mit Verbindungslinie zum nächsten Schritt
           SizedBox(
-            width: _iconSize,
+            width: _indicatorSize,
             child: Column(
               children: [
-                SizedBox.square(
-                  dimension: _iconSize,
-                  child: AnimatedSwitcher(
-                    duration: _animationDuration,
-                    transitionBuilder: (child, animation) => ScaleTransition(scale: animation, child: child),
-                    child: _buildStatusIcon(),
+                AnimatedContainer(
+                  duration: _animationDuration,
+                  width: _indicatorSize,
+                  height: _indicatorSize,
+                  decoration: BoxDecoration(
+                    shape: BoxShape.circle,
+                    color: isPending ? onboardingSurfaceColor : _statusColor.withAlpha(40),
+                    border: Border.all(color: isPending ? onboardingBorderColor : _statusColor.withAlpha(120)),
+                  ),
+                  child: Center(
+                    child: AnimatedSwitcher(
+                      duration: _animationDuration,
+                      transitionBuilder: (child, animation) => ScaleTransition(scale: animation, child: child),
+                      child: _buildStatusIndicator(),
+                    ),
                   ),
                 ),
                 if (isLast == false)
@@ -90,7 +106,7 @@ class _OnboardingStepRow extends StatelessWidget {
                       width: 2.0,
                       margin: const EdgeInsets.symmetric(vertical: 4.0),
                       decoration: BoxDecoration(
-                        color: step.status == OnboardingStepStatus.completed ? Colors.green.withAlpha(150) : Colors.white12,
+                        color: step.status == OnboardingStepStatus.completed ? Colors.green.withAlpha(150) : onboardingBorderColor,
                         borderRadius: BorderRadius.circular(1.0),
                       ),
                     ),
@@ -101,7 +117,7 @@ class _OnboardingStepRow extends StatelessWidget {
           const SizedBox(width: 12.0),
           Expanded(
             child: Padding(
-              padding: EdgeInsets.only(top: 2.0, bottom: isLast ? 0.0 : 18.0),
+              padding: EdgeInsets.only(top: 5.0, bottom: isLast ? 0.0 : 20.0),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
@@ -125,21 +141,24 @@ class _OnboardingStepRow extends StatelessWidget {
             ),
           ),
           const SizedBox(width: 8.0),
-          Align(
-            alignment: Alignment.topCenter,
-            child: AnimatedContainer(
-              duration: _animationDuration,
-              padding: const EdgeInsets.symmetric(horizontal: 8.0, vertical: 3.0),
-              decoration: BoxDecoration(
-                color: _statusColor.withAlpha(40),
-                borderRadius: BorderRadius.circular(8.0),
-              ),
-              child: Text(
-                t.translate(_statusTextKey),
-                style: TextStyle(
-                  color: _statusColor,
-                  fontSize: 12.0,
-                  fontWeight: FontWeight.w600,
+          Padding(
+            padding: const EdgeInsets.only(top: 5.0),
+            child: Align(
+              alignment: Alignment.topCenter,
+              child: AnimatedContainer(
+                duration: _animationDuration,
+                padding: const EdgeInsets.symmetric(horizontal: 10.0, vertical: 4.0),
+                decoration: BoxDecoration(
+                  color: _statusColor.withAlpha(35),
+                  borderRadius: BorderRadius.circular(20.0),
+                ),
+                child: Text(
+                  t.translate(_statusTextKey),
+                  style: TextStyle(
+                    color: _statusColor,
+                    fontSize: 12.0,
+                    fontWeight: FontWeight.w600,
+                  ),
                 ),
               ),
             ),
@@ -149,26 +168,29 @@ class _OnboardingStepRow extends StatelessWidget {
     );
   }
 
-  Widget _buildStatusIcon() => switch (step.status) {
+  Widget _buildStatusIndicator() => switch (step.status) {
         OnboardingStepStatus.completed => const Icon(
-            Icons.check_circle_rounded,
+            Icons.check_rounded,
             key: ValueKey('completed'),
             color: Colors.green,
-            size: _iconSize,
+            size: 18.0,
           ),
-        OnboardingStepStatus.inProgress => const Padding(
+        OnboardingStepStatus.inProgress => const SizedBox.square(
             key: ValueKey('in_progress'),
-            padding: EdgeInsets.all(3.0),
+            dimension: 16.0,
             child: CircularProgressIndicator(
-              strokeWidth: 2.5,
+              strokeWidth: 2.0,
               color: Colors.cyanAccent,
             ),
           ),
-        OnboardingStepStatus.pending => const Icon(
-            Icons.radio_button_unchecked_rounded,
-            key: ValueKey('pending'),
-            color: Colors.white38,
-            size: _iconSize,
+        OnboardingStepStatus.pending => Text(
+            '$stepNumber',
+            key: const ValueKey('pending'),
+            style: const TextStyle(
+              color: Colors.white54,
+              fontSize: 13.0,
+              fontWeight: FontWeight.w600,
+            ),
           ),
       };
 }

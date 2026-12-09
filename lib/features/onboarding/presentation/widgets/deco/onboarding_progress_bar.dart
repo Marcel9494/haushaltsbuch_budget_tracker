@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../../../../../core/consts/onboarding_style_consts.dart';
 import '../../../../../data/enums/onboarding_progressbar_type.dart';
 import '../../../../../l10n/app_localizations.dart';
 
@@ -10,7 +11,7 @@ import '../../../../../l10n/app_localizations.dart';
 /// Der aktive Schritt füllt sich beim Öffnen der Seite animiert auf.
 class OnboardingProgressBar extends StatelessWidget implements PreferredSizeWidget {
   static const double _height = 28.0;
-  static const double _barHeight = 4.0;
+  static const double _barHeight = 5.0;
   static const double _barSpacing = 6.0;
   static const Duration _fillDuration = Duration(milliseconds: 700);
 
@@ -75,7 +76,7 @@ class OnboardingProgressBar extends StatelessWidget implements PreferredSizeWidg
       borderRadius: BorderRadius.circular(_barHeight / 2),
       child: Container(
         height: _barHeight,
-        color: Colors.white12,
+        color: onboardingBorderColor,
         alignment: Alignment.centerLeft,
         child: TweenAnimationBuilder<double>(
           // Nur der aktive Schritt füllt sich animiert, abgeschlossene Schritte sind sofort voll.

@@ -1,9 +1,15 @@
 import 'package:flutter/material.dart';
 
+import '../../../../../core/consts/onboarding_style_consts.dart';
+
 /// Auswählbarer Chip für eine Kategorie im Onboarding.
 ///
-/// Farben wie bei den Segment-Buttons der restlichen App: ausgewählt mit Cyan-Rahmen und Cyan-Hintergrund.
+/// Der Chip ist im ausgewählten und nicht ausgewählten Zustand exakt gleich breit:
+/// Das Icon ist immer vorhanden (leerer Kreis bzw. Haken), Schriftstärke und Rahmenbreite
+/// bleiben gleich, es wechseln nur die Farben. So bleiben alle Chips beim Antippen in ihrer Reihe.
 class OnboardingCategoryChip extends StatelessWidget {
+  static const double _iconSize = 18.0;
+
   final String label;
   final bool isSelected;
   final VoidCallback onPressed;
@@ -17,23 +23,65 @@ class OnboardingCategoryChip extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return FilterChip(
-      label: Text(label),
+    final borderRadius = BorderRadius.circular(onboardingControlRadius);
+
+    return Semantics(
+      button: true,
       selected: isSelected,
-      onSelected: (_) => onPressed(),
-      showCheckmark: true,
-      checkmarkColor: Colors.cyanAccent,
-      selectedColor: Colors.cyanAccent.withAlpha(60),
-      backgroundColor: Colors.transparent,
-      side: BorderSide(
-        color: isSelected ? Colors.cyanAccent : Colors.grey.shade700,
-      ),
-      shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(8.0),
-      ),
-      labelStyle: TextStyle(
-        color: isSelected ? Colors.white : Colors.white70,
-        fontWeight: isSelected ? FontWeight.w600 : FontWeight.w400,
+      child: AnimatedContainer(
+        duration: onboardingStateChangeDuration,
+        curve: Curves.easeOut,
+        decoration: BoxDecoration(
+          color: isSelected ? onboardingSelectedSurfaceColor : onboardingSurfaceColor,
+          borderRadius: borderRadius,
+          border: Border.all(color: isSelected ? onboardingSelectedBorderColor : onboardingBorderColor),
+        ),
+        child: Material(
+          type: MaterialType.transparency,
+          child: InkWell(
+            onTap: onPressed,
+            borderRadius: borderRadius,
+            child: Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 12.0, vertical: 9.0),
+              child: Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  SizedBox.square(
+                    dimension: _iconSize,
+                    child: AnimatedSwitcher(
+                      duration: onboardingStateChangeDuration,
+                      transitionBuilder: (child, animation) => ScaleTransition(scale: animation, child: child),
+                      child: isSelected
+                          ? const Icon(
+                              Icons.check_circle_rounded,
+                              key: ValueKey('selected'),
+                              color: Colors.cyanAccent,
+                              size: _iconSize,
+                            )
+                          : const Icon(
+                              Icons.radio_button_unchecked_rounded,
+                              key: ValueKey('unselected'),
+                              color: Colors.white38,
+                              size: _iconSize,
+                            ),
+                    ),
+                  ),
+                  const SizedBox(width: 8.0),
+                  // Gleiche Schriftstärke in beiden Zuständen, damit sich die Breite nicht ändert.
+                  AnimatedDefaultTextStyle(
+                    duration: onboardingStateChangeDuration,
+                    style: TextStyle(
+                      fontSize: 14.0,
+                      fontWeight: FontWeight.w500,
+                      color: isSelected ? Colors.white : Colors.white70,
+                    ),
+                    child: Text(label),
+                  ),
+                ],
+              ),
+            ),
+          ),
+        ),
       ),
     );
   }

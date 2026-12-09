@@ -1,9 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:flutter_staggered_animations/flutter_staggered_animations.dart';
 
 import '../../../../blocs/onboarding_category/onboarding_category_bloc.dart';
-import '../../../../core/consts/animation_consts.dart';
 import '../../../../core/consts/route_consts.dart';
 import '../../../../core/utils/app_flushbar.dart';
 import '../../../../core/utils/dialogs/show_add_category_dialog.dart';
@@ -13,12 +11,15 @@ import '../../../../data/models/onboarding_category.dart';
 import '../../../../l10n/app_localizations.dart';
 import '../../../shared/presentation/widgets/deco/circular_loading_indicator.dart';
 import '../../../shared/presentation/widgets/deco/error_text.dart';
-import '../widgets/cards/onboarding_category_section_card.dart';
 import '../widgets/cards/onboarding_info_card.dart';
+import '../widgets/chips/onboarding_category_chip_wrap.dart';
 import '../widgets/deco/onboarding_progress_bar.dart';
 import '../widgets/navigation/onboarding_navigation.dart';
+import '../widgets/navigation/onboarding_tab.dart';
 
-/// Erster Onboarding-Schritt: Auswahl der Ausgaben- und Einnahmekategorien über Chips.
+/// Erster Onboarding-Schritt: Auswahl der Ausgaben- und Einnahmekategorien.
+///
+/// Ausgaben und Einnahmen liegen in eigenen Tabs, die Kategorien sind als Chips auswählbar.
 class CategoryOnboardingPage extends StatefulWidget {
   const CategoryOnboardingPage({super.key});
 
@@ -26,7 +27,8 @@ class CategoryOnboardingPage extends StatefulWidget {
   State<CategoryOnboardingPage> createState() => _CategoryOnboardingPageState();
 }
 
-class _CategoryOnboardingPageState extends State<CategoryOnboardingPage> {
+class _CategoryOnboardingPageState extends State<CategoryOnboardingPage> with SingleTickerProviderStateMixin {
+  late final TabController _tabController = TabController(length: 2, vsync: this);
   final TextEditingController _categorieNameController = TextEditingController();
   final GlobalKey _expenseAddChipKey = GlobalKey();
   final GlobalKey _incomeAddChipKey = GlobalKey();
@@ -40,7 +42,14 @@ class _CategoryOnboardingPageState extends State<CategoryOnboardingPage> {
     context.read<OnboardingCategoryBloc>().add(LoadOnboardingCategories(context: context));
   }
 
-  /// Scrollt nach dem Hinzufügen zum Ende der passenden Chip-Liste, damit die neue Kategorie sichtbar ist.
+  @override
+  void dispose() {
+    _tabController.dispose();
+    _categorieNameController.dispose();
+    super.dispose();
+  }
+
+  /// Scrollt nach dem Hinzufügen zum Ende der Chip-Liste, damit die neue Kategorie sichtbar ist.
   void _scrollToAddChip(GlobalKey addChipKey) {
     WidgetsBinding.instance.addPostFrameCallback((_) {
       final targetContext = addChipKey.currentContext;
@@ -116,41 +125,49 @@ class _CategoryOnboardingPageState extends State<CategoryOnboardingPage> {
               progressBar2State: OnboardingProgressbarType.notCompleted,
             ),
           ),
-          body: AnimationLimiter(
-            child: ListView(
-              padding: const EdgeInsets.fromLTRB(12.0, 4.0, 12.0, 12.0),
-              children: AnimationConfiguration.toStaggeredList(
-                duration: const Duration(milliseconds: listAnimationDurationInMs),
-                childAnimationBuilder: (child) => SlideAnimation(
-                  verticalOffset: 40.0,
-                  child: FadeInAnimation(child: child),
+          body: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Padding(
+                padding: const EdgeInsets.fromLTRB(12.0, 4.0, 12.0, 4.0),
+                child: OnboardingInfoCard(
+                  description: t.translate('select_categories_description'),
+                  hint: t.translate('change_categories_later'),
                 ),
-                children: [
-                  OnboardingInfoCard(
-                    description: t.translate('select_categories_description'),
-                    hint: t.translate('change_categories_later'),
+              ),
+              TabBar(
+                controller: _tabController,
+                tabs: <Widget>[
+                  OnboardingTab(
+                    icon: const Icon(Icons.remove_rounded, size: 20.0),
+                    label: t.translate('expenses'),
                   ),
-                  OnboardingCategorySectionCard(
-                    title: t.translate('expenses'),
-                    icon: Icons.remove_rounded,
-                    categories: expenseOnboardingCategories,
-                    onCategoryPressed: (category) => _selectCategory(onboardingCategories, category),
-                    addLabel: t.translate('onboarding_add_category'),
-                    addChipKey: _expenseAddChipKey,
-                    onAddPressed: () => _addCategory(onboardingCategories, CategoryType.expense),
-                  ),
-                  OnboardingCategorySectionCard(
-                    title: t.translate('revenue'),
-                    icon: Icons.add_rounded,
-                    categories: incomeOnboardingCategories,
-                    onCategoryPressed: (category) => _selectCategory(onboardingCategories, category),
-                    addLabel: t.translate('onboarding_add_category'),
-                    addChipKey: _incomeAddChipKey,
-                    onAddPressed: () => _addCategory(onboardingCategories, CategoryType.income),
+                  OnboardingTab(
+                    icon: const Icon(Icons.add_rounded, size: 20.0),
+                    label: t.translate('revenue'),
                   ),
                 ],
               ),
-            ),
+              Expanded(
+                child: TabBarView(
+                  controller: _tabController,
+                  children: <Widget>[
+                    _buildCategoryTab(
+                      onboardingCategories: onboardingCategories,
+                      categories: expenseOnboardingCategories,
+                      categoryType: CategoryType.expense,
+                      addChipKey: _expenseAddChipKey,
+                    ),
+                    _buildCategoryTab(
+                      onboardingCategories: onboardingCategories,
+                      categories: incomeOnboardingCategories,
+                      categoryType: CategoryType.income,
+                      addChipKey: _incomeAddChipKey,
+                    ),
+                  ],
+                ),
+              ),
+            ],
           ),
           bottomNavigationBar: const OnboardingNavigation(
             nextRoute: dashboardOnboardingRoute,
@@ -158,6 +175,25 @@ class _CategoryOnboardingPageState extends State<CategoryOnboardingPage> {
           ),
         );
       },
+    );
+  }
+
+  Widget _buildCategoryTab({
+    required List<OnboardingCategory> onboardingCategories,
+    required List<OnboardingCategory> categories,
+    required CategoryType categoryType,
+    required GlobalKey addChipKey,
+  }) {
+    final t = AppLocalizations.of(context);
+    return SingleChildScrollView(
+      padding: const EdgeInsets.fromLTRB(16.0, 16.0, 16.0, 24.0),
+      child: OnboardingCategoryChipWrap(
+        categories: categories,
+        onCategoryPressed: (category) => _selectCategory(onboardingCategories, category),
+        addLabel: t.translate('onboarding_add_category'),
+        addChipKey: addChipKey,
+        onAddPressed: () => _addCategory(onboardingCategories, categoryType),
+      ),
     );
   }
 }
