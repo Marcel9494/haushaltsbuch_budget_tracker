@@ -1,5 +1,6 @@
 import 'package:flutter_bloc/flutter_bloc.dart';
 
+import '../../data/enums/category_type.dart';
 import '../../data/models/account.dart';
 import '../../data/models/category.dart';
 import '../../data/repositories/account_repository.dart';
@@ -20,7 +21,7 @@ class OnboardingBloc extends Bloc<OnboardingEvent, OnboardingState> {
     required this.accountRepository,
     required this.dashboardRepository,
     required this.userRepository,
-  }) : super(OnboardingState(step: 0, totalSteps: 3, finished: false, message: 'categories_are_created')) {
+  }) : super(OnboardingState(step: 0, totalSteps: 3, finished: false, message: 'onboarding_expense_categories_are_created')) {
     on<RunOnboarding>(_onRunOnboarding);
   }
 
@@ -30,8 +31,8 @@ class OnboardingBloc extends Bloc<OnboardingEvent, OnboardingState> {
   ) async {
     final userId = userRepository.loadCurrentUserId()!;
 
-    final startCategories = event.onboardingCategories
-        .where((category) => category.isSelected)
+    List<Category> selectedCategoriesOfType(CategoryType categoryType) => event.onboardingCategories
+        .where((category) => category.isSelected && category.categoryType.name == categoryType.name)
         .map(
           (category) => Category(
             userId: userId,
@@ -40,6 +41,9 @@ class OnboardingBloc extends Bloc<OnboardingEvent, OnboardingState> {
           ),
         )
         .toList();
+
+    final startExpenseCategories = selectedCategoriesOfType(CategoryType.expense);
+    final startIncomeCategories = selectedCategoriesOfType(CategoryType.income);
 
     final startAccounts = event.onboardingAccounts
         .where((account) => account.isSelected)
@@ -53,18 +57,24 @@ class OnboardingBloc extends Bloc<OnboardingEvent, OnboardingState> {
         )
         .toList();
 
+    // Schritt 1: Ausgabekategorien anlegen
     await Future.delayed(const Duration(milliseconds: 400));
+    if (startExpenseCategories.isNotEmpty) {
+      await categoryRepository.createCategories(startExpenseCategories);
+    }
+    emit(state.copyWith(step: 1, message: 'onboarding_income_categories_are_created'));
 
-    await categoryRepository.createCategories(startCategories);
-    emit(state.copyWith(step: 1, message: 'accounts_are_created'));
-
+    // Schritt 2: Einnahmekategorien anlegen
     await Future.delayed(const Duration(milliseconds: 1200));
-
-    await accountRepository.createAccounts(startAccounts);
+    if (startIncomeCategories.isNotEmpty) {
+      await categoryRepository.createCategories(startIncomeCategories);
+    }
     emit(state.copyWith(step: 2, message: 'dashboard_elements_are_configured'));
 
+    // Schritt 3: Dashboard einrichten. Die Startkonten werden dabei ebenfalls angelegt,
+    // sie werden auf der Abschlussseite aber nicht als eigener Schritt angezeigt.
     await Future.delayed(const Duration(milliseconds: 1200));
-
+    await accountRepository.createAccounts(startAccounts);
     await dashboardRepository.createDashboardElements(event.startDashboardElements);
     await userRepository.updateUserHasOnboardingCompleted(userId, true);
 

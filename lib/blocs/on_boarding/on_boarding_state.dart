@@ -8,7 +8,7 @@ class OnboardingState {
 
   double get progress => step / totalSteps;
 
-  /// Status des Schritts mit dem Index [stepIndex] (0 = Kategorien, 1 = Konten, 2 = Dashboard).
+  /// Status des Schritts mit dem Index [stepIndex] (0 = Ausgabekategorien, 1 = Einnahmekategorien, 2 = Dashboard).
   ///
   /// Schritte vor dem aktuellen [step] sind erledigt, der aktuelle Schritt läuft,
   /// alle weiteren stehen noch aus.

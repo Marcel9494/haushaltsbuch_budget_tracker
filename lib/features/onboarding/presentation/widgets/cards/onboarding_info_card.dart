@@ -2,11 +2,12 @@ import 'package:flutter/material.dart';
 
 import '../../../../../core/consts/onboarding_style_consts.dart';
 
-/// Hinweiskarte am Anfang einer Onboardingseite.
+/// Hinweisbox am Anfang einer Onboardingseite.
 ///
-/// Leicht in der Akzentfarbe getönt, mit Icon im runden Hintergrund.
+/// Neutrale Fläche mit der Beschreibung oben. Der optionale Hinweis
+/// (z. B. dass die Auswahl später geändert werden kann) steht abgetrennt darunter.
 class OnboardingInfoCard extends StatelessWidget {
-  static const double _iconContainerSize = 36.0;
+  static const double _iconColumnWidth = 20.0;
 
   final String description;
 
@@ -22,47 +23,55 @@ class OnboardingInfoCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Container(
-      padding: const EdgeInsets.all(16.0),
       decoration: BoxDecoration(
-        color: Colors.cyanAccent.withAlpha(15),
+        color: onboardingSurfaceColor,
         borderRadius: BorderRadius.circular(onboardingCardRadius),
-        border: Border.all(color: Colors.cyanAccent.withAlpha(50)),
+        border: Border.all(color: onboardingBorderColor),
       ),
-      child: Row(
-        crossAxisAlignment: CrossAxisAlignment.start,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          Container(
-            width: _iconContainerSize,
-            height: _iconContainerSize,
-            decoration: BoxDecoration(
-              color: Colors.cyanAccent.withAlpha(30),
-              shape: BoxShape.circle,
-            ),
-            child: const Icon(
-              Icons.lightbulb_outline_rounded,
-              color: Colors.cyanAccent,
-              size: 20.0,
-            ),
-          ),
-          const SizedBox(width: 12.0),
-          Expanded(
-            child: Column(
+          Padding(
+            padding: const EdgeInsets.fromLTRB(16.0, 14.0, 16.0, 14.0),
+            child: Row(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(
-                  description,
-                  style: const TextStyle(height: 1.4),
+                const SizedBox(
+                  width: _iconColumnWidth,
+                  child: Icon(Icons.info_outline_rounded, color: Colors.cyanAccent, size: 20.0),
                 ),
-                if (hint.isNotEmpty) ...[
-                  const SizedBox(height: 8.0),
-                  Text(
-                    hint,
-                    style: const TextStyle(color: Colors.white54, fontSize: 13.0, height: 1.35),
+                const SizedBox(width: 12.0),
+                Expanded(
+                  child: Text(
+                    description,
+                    style: const TextStyle(color: Colors.white, height: 1.4),
                   ),
-                ],
+                ),
               ],
             ),
           ),
+          if (hint.isNotEmpty) ...[
+            const Divider(height: 1.0, thickness: 1.0, color: onboardingBorderColor),
+            Padding(
+              padding: const EdgeInsets.fromLTRB(16.0, 10.0, 16.0, 12.0),
+              child: Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  const SizedBox(
+                    width: _iconColumnWidth,
+                    child: Icon(Icons.tune_rounded, color: Colors.white38, size: 16.0),
+                  ),
+                  const SizedBox(width: 12.0),
+                  Expanded(
+                    child: Text(
+                      hint,
+                      style: const TextStyle(color: Colors.white54, fontSize: 12.5, height: 1.35),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ],
         ],
       ),
     );

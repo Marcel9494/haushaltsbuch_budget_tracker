@@ -4,10 +4,10 @@ import '../../../../../core/consts/onboarding_style_consts.dart';
 
 /// Hauptaktion am unteren Rand einer Onboardingseite (`Scaffold.bottomNavigationBar`).
 ///
-/// Cyan mit dunkler Schrift wie die Speichern-Buttons der App.
+/// Dezent gestaltet: leicht cyan getönter Hintergrund, Schrift und feiner Rahmen in der Akzentfarbe.
 /// Ohne [onPressed] ist der Button deaktiviert, mit [isLoading] zeigt er zusätzlich einen Ladekreis.
 class OnboardingPrimaryButton extends StatelessWidget {
-  static const double _height = 50.0;
+  static const double _height = 46.0;
 
   final String text;
   final VoidCallback? onPressed;
@@ -24,6 +24,22 @@ class OnboardingPrimaryButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final buttonStyle = FilledButton.styleFrom(
+      backgroundColor: Colors.cyanAccent.withAlpha(30),
+      foregroundColor: Colors.cyanAccent,
+      disabledBackgroundColor: onboardingSurfaceColor,
+      disabledForegroundColor: Colors.white38,
+      elevation: 0.0,
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(onboardingControlRadius)),
+      textStyle: const TextStyle(fontSize: 15.0, fontWeight: FontWeight.w600),
+    ).copyWith(
+      side: WidgetStateProperty.resolveWith(
+        (states) => BorderSide(
+          color: states.contains(WidgetState.disabled) ? onboardingBorderColor : Colors.cyanAccent.withAlpha(90),
+        ),
+      ),
+    );
+
     return SafeArea(
       top: false,
       minimum: const EdgeInsets.fromLTRB(16.0, 8.0, 16.0, 16.0),
@@ -32,15 +48,7 @@ class OnboardingPrimaryButton extends StatelessWidget {
         height: _height,
         child: FilledButton(
           onPressed: onPressed,
-          style: FilledButton.styleFrom(
-            backgroundColor: Colors.cyanAccent,
-            foregroundColor: Colors.black87,
-            disabledBackgroundColor: Colors.white.withAlpha(20),
-            disabledForegroundColor: Colors.white54,
-            elevation: 0.0,
-            shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(onboardingControlRadius)),
-            textStyle: const TextStyle(fontSize: 16.0, fontWeight: FontWeight.w700),
-          ),
+          style: buttonStyle,
           child: AnimatedSwitcher(
             duration: onboardingStateChangeDuration,
             child: Row(
@@ -50,8 +58,8 @@ class OnboardingPrimaryButton extends StatelessWidget {
               children: [
                 if (isLoading) ...[
                   const SizedBox.square(
-                    dimension: 18.0,
-                    child: CircularProgressIndicator(strokeWidth: 2.0, color: Colors.white54),
+                    dimension: 16.0,
+                    child: CircularProgressIndicator(strokeWidth: 2.0, color: Colors.white38),
                   ),
                   const SizedBox(width: 12.0),
                 ],
@@ -64,7 +72,7 @@ class OnboardingPrimaryButton extends StatelessWidget {
                 ),
                 if (trailingIcon != null && isLoading == false) ...[
                   const SizedBox(width: 8.0),
-                  Icon(trailingIcon, size: 20.0),
+                  Icon(trailingIcon, size: 18.0),
                 ],
               ],
             ),

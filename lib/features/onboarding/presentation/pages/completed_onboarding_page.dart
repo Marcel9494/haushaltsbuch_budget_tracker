@@ -11,6 +11,7 @@ import '../../../../core/consts/onboarding_style_consts.dart';
 import '../../../../core/consts/route_consts.dart';
 import '../../../../core/page_arguments/home_page_arguments.dart';
 import '../../../../core/utils/app_icon.dart';
+import '../../../../data/enums/category_type.dart';
 import '../../../../data/models/dashboard_element.dart';
 import '../../../../data/models/onboarding_dashboard_elements.dart';
 import '../../../../l10n/app_localizations.dart';
@@ -116,7 +117,7 @@ class _CompletedOnboardingPageState extends State<CompletedOnboardingPage> {
                   final t = AppLocalizations.of(context);
                   return Scaffold(
                     body: SafeArea(
-                      child: _buildProgress(context, state, categoryState, accountState),
+                      child: _buildProgress(context, state, categoryState),
                     ),
                     bottomNavigationBar: OnboardingPrimaryButton(
                       text: state.finished ? t.translate('onboarding_go_to_app') : t.translate('onboarding_setting_up'),
@@ -140,11 +141,11 @@ class _CompletedOnboardingPageState extends State<CompletedOnboardingPage> {
     BuildContext context,
     OnboardingState state,
     OnboardingCategoriesLoaded categoryState,
-    OnboardingAccountsLoaded accountState,
   ) {
     final t = AppLocalizations.of(context);
-    final int selectedCategories = categoryState.onboardingCategories.where((category) => category.isSelected).length;
-    final int selectedAccounts = accountState.onboardingAccounts.where((account) => account.isSelected).length;
+    int selectedCategoriesOfType(CategoryType categoryType) => categoryState.onboardingCategories
+        .where((category) => category.isSelected && category.categoryType.name == categoryType.name)
+        .length;
 
     String selectedCountText(int count) => t.translate('onboarding_selected_count').replaceAll('{count}', '$count');
 
@@ -183,13 +184,13 @@ class _CompletedOnboardingPageState extends State<CompletedOnboardingPage> {
               OnboardingStepsCard(
                 steps: [
                   (
-                    title: t.translate('onboarding_step_categories'),
-                    subtitle: selectedCountText(selectedCategories),
+                    title: t.translate('onboarding_step_expense_categories'),
+                    subtitle: selectedCountText(selectedCategoriesOfType(CategoryType.expense)),
                     status: state.statusOfStep(0),
                   ),
                   (
-                    title: t.translate('onboarding_step_accounts'),
-                    subtitle: selectedCountText(selectedAccounts),
+                    title: t.translate('onboarding_step_income_categories'),
+                    subtitle: selectedCountText(selectedCategoriesOfType(CategoryType.income)),
                     status: state.statusOfStep(1),
                   ),
                   (
@@ -206,7 +207,7 @@ class _CompletedOnboardingPageState extends State<CompletedOnboardingPage> {
     );
   }
 
-  /// Fortschrittskreis mit App-Icon. Nach Abschluss wird der Kreis grün und ein Haken erscheint.
+  /// Fortschrittskreis mit App-Icon in der Akzentfarbe. Nach Abschluss erscheint zusätzlich ein Haken.
   Widget _buildProgressIndicator(OnboardingState state) {
     return Stack(
       clipBehavior: Clip.none,
@@ -219,7 +220,7 @@ class _CompletedOnboardingPageState extends State<CompletedOnboardingPage> {
           animateFromLastPercent: true,
           center: const AppIcon(width: _appIconSize, height: _appIconSize),
           circularStrokeCap: CircularStrokeCap.round,
-          progressColor: state.finished ? Colors.green : Colors.cyanAccent,
+          progressColor: Colors.cyanAccent,
           backgroundColor: onboardingBorderColor,
         ),
         Positioned(
@@ -233,11 +234,11 @@ class _CompletedOnboardingPageState extends State<CompletedOnboardingPage> {
               width: _successBadgeSize,
               height: _successBadgeSize,
               decoration: BoxDecoration(
-                color: Colors.green,
+                color: Colors.cyanAccent,
                 shape: BoxShape.circle,
                 border: Border.all(color: Theme.of(context).scaffoldBackgroundColor, width: 3.0),
               ),
-              child: const Icon(Icons.check_rounded, color: Colors.white, size: 20.0),
+              child: const Icon(Icons.check_rounded, color: Colors.black87, size: 20.0),
             ),
           ),
         ),
