@@ -26,7 +26,6 @@ import 'blocs/dashboard_element/dashboard_element_bloc.dart';
 import 'blocs/dashboard_element/dashboard_element_event.dart';
 import 'blocs/goal/goal_bloc.dart';
 import 'blocs/moneybook_import/moneybook_import_bloc.dart';
-import 'blocs/onboarding_account/onboarding_account_bloc.dart';
 import 'blocs/onboarding_category/onboarding_category_bloc.dart';
 import 'blocs/user/user_bloc.dart';
 import 'blocs/user/user_event.dart';
@@ -334,7 +333,6 @@ class _MyAppState extends State<MyApp> {
     return MultiBlocProvider(
       providers: [
         BlocProvider(create: (context) => OnboardingCategoryBloc(OnboardingCategoryRepository())),
-        BlocProvider(create: (context) => OnboardingAccountBloc(OnboardingAccountRepository())),
         BlocProvider(create: (context) => AuthBloc(context.read<AuthRepository>())),
       ],
       child: MaterialApp(
@@ -494,6 +492,7 @@ class _MyAppState extends State<MyApp> {
                       categoryRepository: CategoryRepository(),
                       accountRepository: AccountRepository(),
                       dashboardRepository: DashboardElementRepository(),
+                      onboardingAccountRepository: OnboardingAccountRepository(),
                       userRepository: UserRepository(),
                     ),
                   ),

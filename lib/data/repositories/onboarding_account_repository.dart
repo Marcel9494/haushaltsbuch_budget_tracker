@@ -1,13 +1,11 @@
-import 'package:flutter/material.dart';
-
 import '../../l10n/app_localizations.dart';
 import '../enums/account_type.dart';
 import '../models/onboarding_account.dart';
 
 class OnboardingAccountRepository {
-  /// Feste Startkonten. Nur ausgewählte Konten werden beim Abschluss des Onboardings angelegt.
-  List<OnboardingAccount> loadOnboardingAccounts(BuildContext context) {
-    final t = AppLocalizations.of(context);
+  /// Feste Startkonten in der Sprache des Benutzers.
+  /// Nur ausgewählte Konten werden beim Abschluss des Onboardings angelegt.
+  List<OnboardingAccount> loadOnboardingAccounts(AppLocalizations t) {
     return [
       // Onboarding Startkonten
       OnboardingAccount(accountName: t.translate('checking_account'), accountType: AccountType.account, balance: 0.0, isSelected: true),

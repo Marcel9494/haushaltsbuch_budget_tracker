@@ -5,7 +5,6 @@ import 'package:percent_indicator/circular_percent_indicator.dart';
 import '../../../../blocs/on_boarding/on_boarding_bloc.dart';
 import '../../../../blocs/on_boarding/on_boarding_event.dart';
 import '../../../../blocs/on_boarding/on_boarding_state.dart';
-import '../../../../blocs/onboarding_account/onboarding_account_bloc.dart';
 import '../../../../blocs/onboarding_category/onboarding_category_bloc.dart';
 import '../../../../core/consts/onboarding_style_consts.dart';
 import '../../../../core/consts/route_consts.dart';
@@ -60,24 +59,18 @@ class _CompletedOnboardingPageState extends State<CompletedOnboardingPage> {
     );
   }
 
-  @override
-  void didChangeDependencies() {
-    super.didChangeDependencies();
-    context.read<OnboardingAccountBloc>().add(LoadOnboardingAccounts(context: context));
-  }
-
-  void _startOnboarding(OnboardingCategoriesLoaded categoryState, OnboardingAccountsLoaded accountState) {
+  void _startOnboarding(OnboardingCategoriesLoaded categoryState) {
     if (_onboardingStarted) {
       return;
     }
 
     _onboardingStarted = true;
 
-    // Die Umwandlung in Konten und Kategorien des angemeldeten Benutzers übernimmt der OnboardingBloc.
+    // Kategorien und Startkonten für den angemeldeten Benutzer anzulegen übernimmt der OnboardingBloc.
     context.read<OnboardingBloc>().add(
           RunOnboarding(
             onboardingCategories: categoryState.onboardingCategories,
-            onboardingAccounts: accountState.onboardingAccounts,
+            localizations: AppLocalizations.of(context),
             startDashboardElements: startDashboardElements,
           ),
         );
@@ -98,54 +91,44 @@ class _CompletedOnboardingPageState extends State<CompletedOnboardingPage> {
         if (categoryState is OnboardingCategoryError) {
           return Scaffold(body: ErrorText(errorMessage: categoryState.message));
         }
-        return BlocBuilder<OnboardingAccountBloc, OnboardingAccountState>(
-          builder: (context, accountState) {
-            if (accountState is OnboardingAccountError) {
-              return Scaffold(body: ErrorText(errorMessage: accountState.message));
+        if (categoryState is OnboardingCategoriesLoaded) {
+          WidgetsBinding.instance.addPostFrameCallback((_) {
+            if (!mounted) {
+              return;
             }
-            if (categoryState is OnboardingCategoriesLoaded && accountState is OnboardingAccountsLoaded) {
-              WidgetsBinding.instance.addPostFrameCallback((_) {
-                if (!mounted) {
-                  return;
-                }
-                _startOnboarding(
-                  categoryState,
-                  accountState,
-                );
-              });
-              return BlocBuilder<OnboardingBloc, OnboardingState>(
-                builder: (context, state) {
-                  final t = AppLocalizations.of(context);
-                  return Scaffold(
-                    // Leichter Cyan-Verlauf im Hintergrund wie auf den Authentifizierungsseiten.
-                    body: Stack(
-                      children: [
-                        const AccentGlowBackground(),
-                        SafeArea(
-                          child: _buildProgress(context, state, categoryState),
-                        ),
-                      ],
+            _startOnboarding(categoryState);
+          });
+          return BlocBuilder<OnboardingBloc, OnboardingState>(
+            builder: (context, state) {
+              final t = AppLocalizations.of(context);
+              return Scaffold(
+                // Leichter Cyan-Verlauf im Hintergrund wie auf den Authentifizierungsseiten.
+                body: Stack(
+                  children: [
+                    const AccentGlowBackground(),
+                    SafeArea(
+                      child: _buildProgress(context, state, categoryState),
                     ),
-                    bottomNavigationBar: OnboardingPrimaryButton(
-                      text: state.finished ? t.translate('onboarding_go_to_app') : t.translate('onboarding_setting_up'),
-                      trailingIcon: Icons.arrow_forward_rounded,
-                      isLoading: state.finished == false,
-                      // Erst nach Abschluss aller Schritte aktiv.
-                      onPressed: state.finished ? _goToHome : null,
-                    ),
-                  );
-                },
+                  ],
+                ),
+                bottomNavigationBar: OnboardingPrimaryButton(
+                  text: state.finished ? t.translate('onboarding_go_to_app') : t.translate('onboarding_setting_up'),
+                  trailingIcon: Icons.arrow_forward_rounded,
+                  isLoading: state.finished == false,
+                  // Erst nach Abschluss aller Schritte aktiv.
+                  onPressed: state.finished ? _goToHome : null,
+                ),
               );
-            }
-            return const Scaffold(
-              body: Stack(
-                children: [
-                  AccentGlowBackground(),
-                  CircularLoadingIndicator(),
-                ],
-              ),
-            );
-          },
+            },
+          );
+        }
+        return const Scaffold(
+          body: Stack(
+            children: [
+              AccentGlowBackground(),
+              CircularLoadingIndicator(),
+            ],
+          ),
         );
       },
     );
