@@ -1,12 +1,13 @@
 import 'package:flutter/material.dart';
 
-import '../../../../../core/consts/onboarding_style_consts.dart';
+import '../../../../../core/consts/animation_consts.dart';
+import '../../../../../core/styles/onboarding_style_consts.dart';
 
 /// Auswählbarer Chip für eine Kategorie im Onboarding.
 ///
 /// Der Chip ist im ausgewählten und nicht ausgewählten Zustand exakt gleich breit:
 /// Das Icon ist immer vorhanden (leerer Kreis bzw. Haken), Schriftstärke und Rahmenbreite
-/// bleiben gleich, es wechseln nur die Farben. So bleiben alle Chips beim Antippen in ihrer Reihe.
+/// bleiben gleich, es wechseln nur die Farben. So bleiben alle Chips beim Antippen an ihrer Position.
 class OnboardingCategoryChip extends StatelessWidget {
   static const double _iconSize = 18.0;
 
@@ -23,13 +24,13 @@ class OnboardingCategoryChip extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final borderRadius = BorderRadius.circular(onboardingControlRadius);
+    final borderRadius = BorderRadius.circular(12.0);
 
     return Semantics(
       button: true,
       selected: isSelected,
       child: AnimatedContainer(
-        duration: onboardingStateChangeDuration,
+        duration: Duration(milliseconds: onboardingStateChangeDuration),
         curve: Curves.easeOut,
         decoration: BoxDecoration(
           color: isSelected ? onboardingSelectedSurfaceColor : onboardingSurfaceColor,
@@ -49,7 +50,7 @@ class OnboardingCategoryChip extends StatelessWidget {
                   SizedBox.square(
                     dimension: _iconSize,
                     child: AnimatedSwitcher(
-                      duration: onboardingStateChangeDuration,
+                      duration: Duration(milliseconds: onboardingStateChangeDuration),
                       transitionBuilder: (child, animation) => ScaleTransition(scale: animation, child: child),
                       child: isSelected
                           ? const Icon(
@@ -67,9 +68,8 @@ class OnboardingCategoryChip extends StatelessWidget {
                     ),
                   ),
                   const SizedBox(width: 8.0),
-                  // Gleiche Schriftstärke in beiden Zuständen, damit sich die Breite nicht ändert.
                   AnimatedDefaultTextStyle(
-                    duration: onboardingStateChangeDuration,
+                    duration: Duration(milliseconds: onboardingStateChangeDuration),
                     style: TextStyle(
                       fontSize: 14.0,
                       fontWeight: FontWeight.w500,

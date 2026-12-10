@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
-import '../../../../../core/consts/onboarding_style_consts.dart';
+import '../../../../../core/consts/animation_consts.dart';
+import '../../../../../core/styles/onboarding_style_consts.dart';
 
 /// Hauptaktion am unteren Rand einer Onboardingseite (`Scaffold.bottomNavigationBar`).
 ///
@@ -30,7 +31,7 @@ class OnboardingPrimaryButton extends StatelessWidget {
       disabledBackgroundColor: onboardingSurfaceColor,
       disabledForegroundColor: Colors.white38,
       elevation: 0.0,
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(onboardingControlRadius)),
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12.0)),
       textStyle: const TextStyle(fontSize: 15.0, fontWeight: FontWeight.w600),
     ).copyWith(
       side: WidgetStateProperty.resolveWith(
@@ -50,7 +51,7 @@ class OnboardingPrimaryButton extends StatelessWidget {
           onPressed: onPressed,
           style: buttonStyle,
           child: AnimatedSwitcher(
-            duration: onboardingStateChangeDuration,
+            duration: Duration(milliseconds: onboardingStateChangeDuration),
             child: Row(
               // Key ändert sich mit dem Inhalt, damit der Wechsel (z. B. Laden → fertig) überblendet wird.
               key: ValueKey('$text-$isLoading'),

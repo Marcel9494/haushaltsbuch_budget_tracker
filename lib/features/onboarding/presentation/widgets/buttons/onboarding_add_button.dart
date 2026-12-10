@@ -1,7 +1,5 @@
 import 'package:flutter/material.dart';
 
-import '../../../../../core/consts/onboarding_style_consts.dart';
-
 /// Breiter Button zum Anlegen eines weiteren Eintrags (z. B. eines Kontos) im Onboarding.
 class OnboardingAddButton extends StatelessWidget {
   static const double _height = 48.0;
@@ -33,7 +31,7 @@ class OnboardingAddButton extends StatelessWidget {
           backgroundColor: Colors.cyanAccent.withAlpha(15),
           textStyle: const TextStyle(fontSize: 15.0, fontWeight: FontWeight.w600),
           shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(onboardingControlRadius),
+            borderRadius: BorderRadius.circular(12.0),
             side: BorderSide(color: Colors.cyanAccent.withAlpha(80)),
           ),
         ),

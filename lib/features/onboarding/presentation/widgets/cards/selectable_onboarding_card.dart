@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
-import '../../../../../core/consts/onboarding_style_consts.dart';
+import '../../../../../core/consts/animation_consts.dart';
+import '../../../../../core/styles/onboarding_style_consts.dart';
 
 /// Auswählbare Karte (z. B. für Konten) im Onboarding.
 ///
@@ -19,7 +20,7 @@ class SelectableOnboardingCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final borderRadius = BorderRadius.circular(onboardingCardRadius);
+    final borderRadius = BorderRadius.circular(16.0);
 
     return Padding(
       padding: const EdgeInsets.symmetric(vertical: 4.0),
@@ -27,7 +28,7 @@ class SelectableOnboardingCard extends StatelessWidget {
         button: true,
         selected: isSelected,
         child: AnimatedContainer(
-          duration: onboardingStateChangeDuration,
+          duration: Duration(milliseconds: onboardingStateChangeDuration),
           curve: Curves.easeOut,
           decoration: BoxDecoration(
             color: isSelected ? onboardingSelectedSurfaceColor : onboardingSurfaceColor,

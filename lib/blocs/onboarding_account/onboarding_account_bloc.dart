@@ -38,7 +38,6 @@ class OnboardingAccountBloc extends Bloc<OnboardingAccountEvent, OnboardingAccou
       } else {
         emit(OnboardingAccountError('add_onboarding_account_error'));
       }
-      // Unveränderte Liste wiederherstellen, damit die Auswahl nach dem Fehlerhinweis weiter bearbeitet werden kann.
       emit(OnboardingAccountsLoaded(event.onboardingAccounts));
     }
   }
@@ -53,7 +52,6 @@ class OnboardingAccountBloc extends Bloc<OnboardingAccountEvent, OnboardingAccou
       } else {
         emit(OnboardingAccountError('select_onboarding_account_error'));
       }
-      // Unveränderte Liste wiederherstellen, damit die Auswahl nach dem Fehlerhinweis weiter bearbeitet werden kann.
       emit(OnboardingAccountsLoaded(event.onboardingAccounts));
     }
   }

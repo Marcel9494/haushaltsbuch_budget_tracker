@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 
-import '../../../../../core/consts/onboarding_style_consts.dart';
+import '../../../../../core/styles/onboarding_style_consts.dart';
 import '../../../../../data/enums/onboarding_step_status.dart';
 import '../../../../../l10n/app_localizations.dart';
 
@@ -25,7 +25,7 @@ class OnboardingStepsCard extends StatelessWidget {
       padding: const EdgeInsets.all(16.0),
       decoration: BoxDecoration(
         color: onboardingSurfaceColor,
-        borderRadius: BorderRadius.circular(onboardingCardRadius),
+        borderRadius: BorderRadius.circular(16.0),
         border: Border.all(color: onboardingBorderColor),
       ),
       child: Column(

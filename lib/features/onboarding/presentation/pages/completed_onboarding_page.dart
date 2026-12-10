@@ -7,9 +7,9 @@ import '../../../../blocs/on_boarding/on_boarding_event.dart';
 import '../../../../blocs/on_boarding/on_boarding_state.dart';
 import '../../../../blocs/onboarding_account/onboarding_account_bloc.dart';
 import '../../../../blocs/onboarding_category/onboarding_category_bloc.dart';
-import '../../../../core/consts/onboarding_style_consts.dart';
 import '../../../../core/consts/route_consts.dart';
 import '../../../../core/page_arguments/home_page_arguments.dart';
+import '../../../../core/styles/onboarding_style_consts.dart';
 import '../../../../core/utils/app_icon.dart';
 import '../../../../core/widgets/accent_glow_background.dart';
 import '../../../../data/enums/category_type.dart';
@@ -117,7 +117,6 @@ class _CompletedOnboardingPageState extends State<CompletedOnboardingPage> {
                 builder: (context, state) {
                   final t = AppLocalizations.of(context);
                   return Scaffold(
-                    // Leichter Cyan-Verlauf im Hintergrund wie auf den Authentifizierungsseiten.
                     body: Stack(
                       children: [
                         const AccentGlowBackground(),
@@ -157,9 +156,8 @@ class _CompletedOnboardingPageState extends State<CompletedOnboardingPage> {
     OnboardingCategoriesLoaded categoryState,
   ) {
     final t = AppLocalizations.of(context);
-    int selectedCategoriesOfType(CategoryType categoryType) => categoryState.onboardingCategories
-        .where((category) => category.isSelected && category.categoryType.name == categoryType.name)
-        .length;
+    int selectedCategoriesOfType(CategoryType categoryType) =>
+        categoryState.onboardingCategories.where((category) => category.isSelected && category.categoryType.name == categoryType.name).length;
 
     String selectedCountText(int count) => t.translate('onboarding_selected_count').replaceAll('{count}', '$count');
 
