@@ -8,11 +8,6 @@ class OnboardingAccountLoading extends OnboardingAccountState {
   OnboardingAccountLoading();
 }
 
-class OnboardingAccountAdded extends OnboardingAccountState {
-  final List<OnboardingAccount> onboardingAccounts;
-  OnboardingAccountAdded(this.onboardingAccounts);
-}
-
 class OnboardingAccountsLoaded extends OnboardingAccountState {
   final List<OnboardingAccount> onboardingAccounts;
   OnboardingAccountsLoaded(this.onboardingAccounts);

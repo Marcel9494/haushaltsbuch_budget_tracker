@@ -79,7 +79,6 @@ import 'features/goals/presentation/pages/goal_bookings_page.dart';
 import 'features/goals/presentation/pages/goal_list_page.dart';
 import 'features/goals/presentation/pages/update_goal_page.dart';
 import 'features/home/presentation/pages/home_page.dart';
-import 'features/onboarding/presentation/pages/account_onboarding_page.dart';
 import 'features/onboarding/presentation/pages/completed_onboarding_page.dart';
 import 'features/onboarding/presentation/pages/dashboard_onboarding_page.dart';
 import 'features/settings/presentation/pages/above_page.dart';
@@ -481,7 +480,6 @@ class _MyAppState extends State<MyApp> {
                 create: (context) => DashboardElementBloc(DashboardElementRepository())..add(LoadDashboardElements()),
                 child: const DashboardOnboardingPage(),
               ),
-          accountOnboardingRoute: (context) => const AccountOnboardingPage(),
           aboveRoute: (context) => const AbovePage(),
           imprintRoute: (context) => const ImprintPage(),
           cancellationPolicyRoute: (context) => const CancellationPolicyPage(),
