@@ -119,7 +119,6 @@ class _DashboardOnboardingPageState extends State<DashboardOnboardingPage> with 
                     filteredDashboardElementList.sort((a, b) => a.defaultOrder.compareTo(b.defaultOrder));
                     return GridView.builder(
                       itemCount: filteredDashboardElementList.length,
-                      // Gleicher Abstand wie auf dem Dashboard, damit die Karten identisch aussehen.
                       padding: const EdgeInsets.fromLTRB(6.0, 0.0, 6.0, 8.0),
                       gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
                         crossAxisCount: 2,

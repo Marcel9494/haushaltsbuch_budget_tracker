@@ -1,7 +1,5 @@
 import 'package:flutter/material.dart';
 
-import '../../../../../core/consts/onboarding_style_consts.dart';
-
 /// Chip am Ende einer Chip-Liste, über den ein neuer Eintrag (z. B. eine eigene Kategorie) angelegt wird.
 ///
 /// Gleiche Form und Höhe wie der [OnboardingCategoryChip], aber in der Akzentfarbe umrandet.
@@ -19,7 +17,7 @@ class OnboardingAddChip extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final borderRadius = BorderRadius.circular(onboardingControlRadius);
+    final borderRadius = BorderRadius.circular(12.0);
 
     return Semantics(
       button: true,

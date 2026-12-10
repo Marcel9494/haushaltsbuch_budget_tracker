@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 
-import '../../../../../core/consts/onboarding_style_consts.dart';
+import '../../../../../core/styles/onboarding_style_consts.dart';
 
 /// Hinweisbox am Anfang einer Onboardingseite.
 ///
@@ -25,7 +25,7 @@ class OnboardingInfoCard extends StatelessWidget {
     return Container(
       decoration: BoxDecoration(
         color: onboardingSurfaceColor,
-        borderRadius: BorderRadius.circular(onboardingCardRadius),
+        borderRadius: BorderRadius.circular(16.0),
         border: Border.all(color: onboardingBorderColor),
       ),
       child: Column(

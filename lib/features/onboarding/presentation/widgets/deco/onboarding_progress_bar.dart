@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 
-import '../../../../../core/consts/onboarding_style_consts.dart';
+import '../../../../../core/styles/onboarding_style_consts.dart';
 import '../../../../../data/enums/onboarding_progressbar_type.dart';
 import '../../../../../l10n/app_localizations.dart';
 
