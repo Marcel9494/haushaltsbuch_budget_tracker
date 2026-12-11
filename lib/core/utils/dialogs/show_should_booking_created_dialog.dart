@@ -2,7 +2,11 @@ import 'package:flutter/material.dart';
 
 import '../../../l10n/app_localizations.dart';
 
-Future<bool> showShouldBookingCreatedDialog(BuildContext context) async {
+/// Fragt, ob für eine Saldoanpassung eine Buchung erstellt werden soll.
+///
+/// Gibt `true` (Ja) oder `false` (Nein) zurück und `null`, wenn der Dialog ohne Auswahl
+/// geschlossen wurde (z. B. durch Tippen neben den Dialog oder die Zurück-Taste).
+Future<bool?> showShouldBookingCreatedDialog(BuildContext context) async {
   final t = AppLocalizations.of(context);
   final bool? confirmed = await showDialog<bool>(
     context: context,
@@ -31,5 +35,5 @@ Future<bool> showShouldBookingCreatedDialog(BuildContext context) async {
       ],
     ),
   );
-  return confirmed!;
+  return confirmed;
 }

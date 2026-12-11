@@ -598,8 +598,11 @@ class _MyAppState extends State<MyApp> {
             case updateAccountRoute:
               final args = settings.arguments as UpdateAccountPageArguments;
               return MaterialPageRoute<String>(
-                builder: (context) => UpdateAccountPage(
-                  account: args.account,
+                builder: (context) => BlocProvider(
+                  create: (context) => AccountBloc(AccountRepository(), bookingRepository: BookingRepository()),
+                  child: UpdateAccountPage(
+                    account: args.account,
+                  ),
                 ),
                 settings: settings,
               );
