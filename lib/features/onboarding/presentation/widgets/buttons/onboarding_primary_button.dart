@@ -53,7 +53,6 @@ class OnboardingPrimaryButton extends StatelessWidget {
           child: AnimatedSwitcher(
             duration: Duration(milliseconds: onboardingStateChangeDuration),
             child: Row(
-              // Key ändert sich mit dem Inhalt, damit der Wechsel (z. B. Laden → fertig) überblendet wird.
               key: ValueKey('$text-$isLoading'),
               mainAxisAlignment: MainAxisAlignment.center,
               children: [

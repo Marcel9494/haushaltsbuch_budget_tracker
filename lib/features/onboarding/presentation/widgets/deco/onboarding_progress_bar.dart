@@ -79,7 +79,6 @@ class OnboardingProgressBar extends StatelessWidget implements PreferredSizeWidg
         color: onboardingBorderColor,
         alignment: Alignment.centerLeft,
         child: TweenAnimationBuilder<double>(
-          // Nur der aktive Schritt füllt sich animiert, abgeschlossene Schritte sind sofort voll.
           tween: Tween<double>(begin: stepState == OnboardingProgressbarType.active ? 0.0 : fillFactor, end: fillFactor),
           duration: _fillDuration,
           curve: Curves.easeOutCubic,

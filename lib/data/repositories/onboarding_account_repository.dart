@@ -4,7 +4,6 @@ import '../models/onboarding_account.dart';
 
 class OnboardingAccountRepository {
   /// Feste Startkonten in der Sprache des Benutzers.
-  /// Nur ausgewählte Konten werden beim Abschluss des Onboardings angelegt.
   List<OnboardingAccount> loadOnboardingAccounts(AppLocalizations t) {
     return [
       // Onboarding Startkonten
