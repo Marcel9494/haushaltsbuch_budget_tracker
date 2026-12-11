@@ -103,7 +103,9 @@ class _UpdateAccountPageState extends State<UpdateAccountPage> {
             bookingDate: bookingDate,
             repetitionType: RepetitionType.noRepetition,
             categoryId: null,
-            debitAccountId: null,
+            // Die Buchung für die Saldoanpassung gehört zum angepassten Konto. Der Kontostand wird
+            // über UpdateAccount gesetzt, deshalb wird er beim Erstellen der Buchung nicht verändert.
+            debitAccountId: widget.account.id,
             targetAccountId: null,
             goalId: null,
             isBooked: true,
