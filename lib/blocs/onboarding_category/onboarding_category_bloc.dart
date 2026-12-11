@@ -38,6 +38,7 @@ class OnboardingCategoryBloc extends Bloc<OnboardingCategoryEvent, OnboardingCat
       } else {
         emit(OnboardingCategoryError('add_onboarding_category_error'));
       }
+      emit(OnboardingCategoriesLoaded(event.onboardingCategories));
     }
   }
 
@@ -52,6 +53,7 @@ class OnboardingCategoryBloc extends Bloc<OnboardingCategoryEvent, OnboardingCat
       } else {
         emit(OnboardingCategoryError('select_onboarding_category_error'));
       }
+      emit(OnboardingCategoriesLoaded(event.onboardingCategories));
     }
   }
 }

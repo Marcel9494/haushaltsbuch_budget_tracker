@@ -1,3 +1,5 @@
+import '../../data/enums/onboarding_step_status.dart';
+
 class OnboardingState {
   final int step;
   final int totalSteps;
@@ -5,6 +7,20 @@ class OnboardingState {
   final String message;
 
   double get progress => step / totalSteps;
+
+  /// Status des Schritts mit dem Index [stepIndex] (0 = Ausgabekategorien, 1 = Einnahmekategorien, 2 = Dashboard).
+  ///
+  /// Schritte vor dem aktuellen [step] sind erledigt, der aktuelle Schritt läuft,
+  /// alle weiteren stehen noch aus.
+  OnboardingStepStatus statusOfStep(int stepIndex) {
+    if (stepIndex < step) {
+      return OnboardingStepStatus.completed;
+    }
+    if (stepIndex == step && finished == false) {
+      return OnboardingStepStatus.inProgress;
+    }
+    return OnboardingStepStatus.pending;
+  }
 
   const OnboardingState({
     required this.step,

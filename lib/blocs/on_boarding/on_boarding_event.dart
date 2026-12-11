@@ -1,19 +1,20 @@
-import '../../data/models/account.dart';
-import '../../data/models/category.dart';
 import '../../data/models/dashboard_element.dart';
+import '../../data/models/onboarding_category.dart';
+import '../../l10n/app_localizations.dart';
 
 abstract class OnboardingEvent {}
 
+/// Legt die im Onboarding ausgewählten Kategorien und Dashboard Elemente sowie die festen Startkonten für den angemeldeten Benutzer an.
 class RunOnboarding extends OnboardingEvent {
-  List<Category> startCategories;
-  List<Account> startAccounts;
-  List<DashboardElement> startDashboardElements;
-  String userId;
+  final List<OnboardingCategory> onboardingCategories;
+
+  /// Übersetzungen, mit denen die Namen der Startkonten erzeugt werden.
+  final AppLocalizations localizations;
+  final List<DashboardElement> startDashboardElements;
 
   RunOnboarding({
-    required this.startCategories,
-    required this.startAccounts,
+    required this.onboardingCategories,
+    required this.localizations,
     required this.startDashboardElements,
-    required this.userId,
   });
 }

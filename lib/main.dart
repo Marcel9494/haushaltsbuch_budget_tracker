@@ -23,9 +23,9 @@ import 'blocs/booking/booking_bloc.dart';
 import 'blocs/budget/budget_bloc.dart';
 import 'blocs/category/category_bloc.dart';
 import 'blocs/dashboard_element/dashboard_element_bloc.dart';
+import 'blocs/dashboard_element/dashboard_element_event.dart';
 import 'blocs/goal/goal_bloc.dart';
 import 'blocs/moneybook_import/moneybook_import_bloc.dart';
-import 'blocs/onboarding_account/onboarding_account_bloc.dart';
 import 'blocs/onboarding_category/onboarding_category_bloc.dart';
 import 'blocs/user/user_bloc.dart';
 import 'blocs/user/user_event.dart';
@@ -78,7 +78,6 @@ import 'features/goals/presentation/pages/goal_bookings_page.dart';
 import 'features/goals/presentation/pages/goal_list_page.dart';
 import 'features/goals/presentation/pages/update_goal_page.dart';
 import 'features/home/presentation/pages/home_page.dart';
-import 'features/onboarding/presentation/pages/account_onboarding_page.dart';
 import 'features/onboarding/presentation/pages/completed_onboarding_page.dart';
 import 'features/onboarding/presentation/pages/dashboard_onboarding_page.dart';
 import 'features/settings/presentation/pages/above_page.dart';
@@ -334,7 +333,6 @@ class _MyAppState extends State<MyApp> {
     return MultiBlocProvider(
       providers: [
         BlocProvider(create: (context) => OnboardingCategoryBloc(OnboardingCategoryRepository())),
-        BlocProvider(create: (context) => OnboardingAccountBloc(OnboardingAccountRepository())),
         BlocProvider(create: (context) => AuthBloc(context.read<AuthRepository>())),
       ],
       child: MaterialApp(
@@ -476,8 +474,10 @@ class _MyAppState extends State<MyApp> {
           upgradeAccountRoute: (context) => const UpgradeAccountPage(),
           updateDashboardRoute: (context) => const UpdateDashboardPage(),
           categoryOnboardingRoute: (context) => const CategoryOnboardingPage(),
-          dashboardOnboardingRoute: (context) => const DashboardOnboardingPage(),
-          accountOnboardingRoute: (context) => const AccountOnboardingPage(),
+          dashboardOnboardingRoute: (context) => BlocProvider(
+                create: (context) => DashboardElementBloc(DashboardElementRepository())..add(LoadDashboardElements()),
+                child: const DashboardOnboardingPage(),
+              ),
           aboveRoute: (context) => const AbovePage(),
           imprintRoute: (context) => const ImprintPage(),
           cancellationPolicyRoute: (context) => const CancellationPolicyPage(),
@@ -492,6 +492,7 @@ class _MyAppState extends State<MyApp> {
                       categoryRepository: CategoryRepository(),
                       accountRepository: AccountRepository(),
                       dashboardRepository: DashboardElementRepository(),
+                      onboardingAccountRepository: OnboardingAccountRepository(),
                       userRepository: UserRepository(),
                     ),
                   ),
