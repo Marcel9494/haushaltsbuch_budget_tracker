@@ -46,7 +46,7 @@ class AccountRepository {
       final SupabaseClient supabase = Supabase.instance.client;
       final updatedAccount = await supabase
           .from('accounts')
-          .update(account.toMap())
+          .update({...account.toMap(), 'user_id': account.userId ?? supabase.auth.currentUser!.id})
           .eq('id', account.id!)
           .eq('user_id', supabase.auth.currentUser!.id)
           .select()

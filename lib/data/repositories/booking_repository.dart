@@ -14,8 +14,9 @@ import '../models/booking.dart';
 class BookingRepository {
   Future<List<Booking>> createBooking(Booking newBooking) async {
     final supabase = Supabase.instance.client;
+    final Map<String, dynamic> newBookingMap = {...newBooking.toMap(), 'user_id': newBooking.userId ?? supabase.auth.currentUser!.id};
     if (newBooking.repetitionType == RepetitionType.noRepetition) {
-      final createdBookings = await Supabase.instance.client.from('bookings').insert(newBooking.toMap()).select();
+      final createdBookings = await Supabase.instance.client.from('bookings').insert(newBookingMap).select();
       return createdBookings.map<Booking>((e) => Booking.fromMap(e)).toList();
     } else {
       final createdBookingsMap = <Map<String, dynamic>>[];
@@ -23,7 +24,7 @@ class BookingRepository {
       final repetitionBookingId = const Uuid().v4();
 
       final baseBookingMap = Map<String, dynamic>.from(
-        newBooking.toMap(),
+        newBookingMap,
       )..['repetition_id'] = repetitionBookingId;
 
       for (final DateTime bookingDate in getRepetitionDates(newBooking.bookingDate, newBooking.repetitionType)) {

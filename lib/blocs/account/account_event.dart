@@ -29,8 +29,15 @@ class LoadAccounts extends AccountEvent {
 class UpdateAccount extends AccountEvent {
   final Account account;
 
+  /// Kontostand vor der Änderung. Zusammen mit [balanceAdjustmentTitle] gesetzt, wird für die
+  /// Differenz zum neuen Kontostand eine Buchung erstellt und dem Konto zugeordnet.
+  final double? previousBalance;
+  final String? balanceAdjustmentTitle;
+
   UpdateAccount({
     required this.account,
+    this.previousBalance,
+    this.balanceAdjustmentTitle,
   });
 }
 

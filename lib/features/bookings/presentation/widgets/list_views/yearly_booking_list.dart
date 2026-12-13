@@ -7,8 +7,10 @@ import 'package:haushaltsbuch_budget_tracker/features/bookings/presentation/widg
 
 import '../../../../../blocs/booking/booking_bloc.dart';
 import '../../../../../core/consts/animation_consts.dart';
+import '../../../../../core/utils/booking_statistics_helper.dart';
 import '../../../../../core/utils/date_helper.dart';
 import '../../../../../data/enums/period_of_time_type.dart';
+import '../../../../../data/models/booking.dart';
 import '../../../../../data/repositories/booking_repository.dart';
 import '../../../../shared/presentation/widgets/deco/circular_loading_indicator.dart';
 import '../../../../shared/presentation/widgets/deco/error_text.dart';
@@ -44,11 +46,12 @@ class _YearlyBookingListState extends State<YearlyBookingList> {
           if (state is BookingLoading) {
             return CircularLoadingIndicator();
           } else if (state is YearlyBookingListLoaded) {
+            final List<Booking> yearlyBookings = state.yearlyBookings.values.expand((list) => list).toList();
             return Column(
               children: [
                 BookingListOverview(
-                  bookings: state.yearlyBookings.values.expand((list) => list).toList(),
-                  averageDivider: 12,
+                  bookings: yearlyBookings,
+                  averageDivider: countMonthsWithBookings(yearlyBookings),
                   averageText: 'per_month',
                 ),
                 widget.showBookingChart

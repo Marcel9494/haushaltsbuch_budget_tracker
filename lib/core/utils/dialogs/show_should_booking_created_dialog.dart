@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../../../l10n/app_localizations.dart';
 
-Future<bool> showShouldBookingCreatedDialog(BuildContext context) async {
+Future<bool?> showShouldBookingCreatedDialog(BuildContext context) async {
   final t = AppLocalizations.of(context);
   final bool? confirmed = await showDialog<bool>(
     context: context,
@@ -31,5 +31,5 @@ Future<bool> showShouldBookingCreatedDialog(BuildContext context) async {
       ],
     ),
   );
-  return confirmed!;
+  return confirmed;
 }
