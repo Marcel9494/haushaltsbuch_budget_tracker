@@ -77,6 +77,7 @@ class _YearlyBookingListState extends State<YearlyBookingList> {
                                 monthlyBookings: monthlyBookings,
                                 currentMonth: months[index],
                                 index: index,
+                                isCurrentMonth: isCurrentMonth(widget.currentSelectedYear, index),
                               ),
                             ),
                           ),

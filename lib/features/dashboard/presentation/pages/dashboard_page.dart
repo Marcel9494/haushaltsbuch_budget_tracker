@@ -13,6 +13,7 @@ import '../../../../blocs/budget/budget_state.dart';
 import '../../../../blocs/dashboard_element/dashboard_element_bloc.dart';
 import '../../../../blocs/dashboard_element/dashboard_element_state.dart';
 import '../../../../core/utils/icon_helper.dart';
+import '../../../../data/enums/booking_type.dart';
 import '../../../../data/enums/dashboard_element_type.dart';
 import '../../../../data/enums/period_of_time_type.dart';
 import '../../../../data/models/booking.dart';
@@ -35,6 +36,10 @@ class DashboardPage extends StatefulWidget {
   final ValueChanged<bool>? onGeneralOverviewTileExpandedChanged;
   final bool periodOverviewTileExpanded;
   final ValueChanged<bool>? onPeriodOverviewTileExpandedChanged;
+  final BookingType selectedCategoryBookingType;
+  final ValueChanged<BookingType>? onCategoryBookingTypeChanged;
+  final String selectedCategoryAmountType;
+  final ValueChanged<String>? onCategoryAmountTypeChanged;
 
   const DashboardPage({
     super.key,
@@ -46,6 +51,10 @@ class DashboardPage extends StatefulWidget {
     required this.onGeneralOverviewTileExpandedChanged,
     required this.periodOverviewTileExpanded,
     required this.onPeriodOverviewTileExpandedChanged,
+    required this.selectedCategoryBookingType,
+    required this.onCategoryBookingTypeChanged,
+    required this.selectedCategoryAmountType,
+    required this.onCategoryAmountTypeChanged,
   });
 
   @override
@@ -116,6 +125,10 @@ class _DashboardPageState extends State<DashboardPage> {
                                   bookings: bookingState.bookings,
                                   currentSelectedDate: widget.currentSelectedDate,
                                   currentPeriodOfTimeType: widget.currentPeriodOfTimeType,
+                                  selectedBookingType: widget.selectedCategoryBookingType,
+                                  onBookingTypeChanged: widget.onCategoryBookingTypeChanged,
+                                  selectedAmountType: widget.selectedCategoryAmountType,
+                                  onAmountTypeChanged: widget.onCategoryAmountTypeChanged,
                                 ),
                               ),
                               generalDashboardElement.isEmpty
@@ -259,6 +272,10 @@ class _DashboardPageState extends State<DashboardPage> {
                                   bookings: yearlyBookings,
                                   currentSelectedDate: widget.currentSelectedDate,
                                   currentPeriodOfTimeType: widget.currentPeriodOfTimeType,
+                                  selectedBookingType: widget.selectedCategoryBookingType,
+                                  onBookingTypeChanged: widget.onCategoryBookingTypeChanged,
+                                  selectedAmountType: widget.selectedCategoryAmountType,
+                                  onAmountTypeChanged: widget.onCategoryAmountTypeChanged,
                                 ),
                               ),
                               generalDashboardElement.isEmpty

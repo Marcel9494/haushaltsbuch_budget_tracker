@@ -105,6 +105,12 @@ List<String> getAllShortMonthNames(String locale) {
   return shortMonthNames;
 }
 
+// Prüft, ob der Monat (Index 0 = Januar … 11 = Dezember) im ausgewählten Jahr der aktuelle Monat ist.
+bool isCurrentMonth(int selectedYear, int monthIndex) {
+  final DateTime now = DateTime.now();
+  return selectedYear == now.year && monthIndex == now.month - 1;
+}
+
 DateTime tryParseSelectedDate(String date) {
   try {
     // "Mo., 4.1.2027" -> "4.1.2027"

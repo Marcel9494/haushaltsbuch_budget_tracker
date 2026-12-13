@@ -201,7 +201,11 @@ class _YearlyBarChartState extends State<YearlyBarChart> with SingleTickerProvid
                                 padding: const EdgeInsets.only(top: 8.0),
                                 child: Text(
                                   months[value.toInt()],
-                                  style: const TextStyle(fontSize: 11.0, fontWeight: FontWeight.bold),
+                                  style: TextStyle(
+                                    fontSize: 11.0,
+                                    fontWeight: FontWeight.bold,
+                                    color: isCurrentMonth(widget.currentSelectedYear, value.toInt()) ? Colors.cyanAccent : null,
+                                  ),
                                 ),
                               );
                             },
