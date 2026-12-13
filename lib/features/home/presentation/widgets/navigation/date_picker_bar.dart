@@ -4,6 +4,7 @@ import 'package:haushaltsbuch_budget_tracker/data/enums/period_of_time_type.dart
 import 'package:month_picker_dialog/month_picker_dialog.dart';
 
 import '../../../../../core/utils/date_formatter.dart';
+import '../../../../../core/utils/date_helper.dart';
 import '../../../../../l10n/app_localizations.dart';
 
 class DatePickerBar extends StatefulWidget {
@@ -102,6 +103,7 @@ class _DatePickerBarState extends State<DatePickerBar> {
               itemBuilder: (context, index) {
                 final currentDate = _getDateFromIndex(index, widget.currentPeriodOfTime);
                 final isSelected = index == _currentIndex;
+                final isCurrent = isCurrentPeriod(currentDate, widget.currentPeriodOfTime);
                 return GestureDetector(
                   onTap: () async {
                     if (isSelected) {
@@ -235,13 +237,18 @@ class _DatePickerBarState extends State<DatePickerBar> {
                                         height: 55.0,
                                         child: Padding(
                                           padding: const EdgeInsets.fromLTRB(12.0, 16.0, 12.0, 0.0),
-                                          child: Text(
-                                            formatYear(context, currentDate),
-                                            style: TextStyle(
-                                              fontSize: 16.0,
-                                              color: Colors.cyanAccent,
-                                              fontWeight: FontWeight.bold,
-                                            ),
+                                          child: Column(
+                                            children: [
+                                              Text(
+                                                formatYear(context, currentDate),
+                                                style: TextStyle(
+                                                  fontSize: 16.0,
+                                                  color: Colors.cyanAccent,
+                                                  fontWeight: FontWeight.bold,
+                                                ),
+                                              ),
+                                              _CurrentPeriodDot(visible: isCurrent),
+                                            ],
                                           ),
                                         ),
                                       ),
@@ -268,20 +275,27 @@ class _DatePickerBarState extends State<DatePickerBar> {
                                                   fontWeight: FontWeight.bold,
                                                 ),
                                               ),
+                                              _CurrentPeriodDot(visible: isCurrent),
                                             ],
                                           ),
                                         ),
                                       ),
                                     )
-                              : Text(
-                                  widget.currentPeriodOfTime == PeriodOfTimeType.yearly
-                                      ? formatYear(context, currentDate)
-                                      : formatShortMonth(context, currentDate),
-                                  style: TextStyle(
-                                    fontSize: isSelected ? 16.0 : 14.0,
-                                    color: isSelected ? Colors.cyanAccent : Colors.grey,
-                                    fontWeight: FontWeight.bold,
-                                  ),
+                              : Column(
+                                  mainAxisSize: MainAxisSize.min,
+                                  children: [
+                                    Text(
+                                      widget.currentPeriodOfTime == PeriodOfTimeType.yearly
+                                          ? formatYear(context, currentDate)
+                                          : formatShortMonth(context, currentDate),
+                                      style: TextStyle(
+                                        fontSize: isSelected ? 16.0 : 14.0,
+                                        color: isSelected ? Colors.cyanAccent : Colors.grey,
+                                        fontWeight: FontWeight.bold,
+                                      ),
+                                    ),
+                                    _CurrentPeriodDot(visible: isCurrent),
+                                  ],
                                 ),
                         ],
                       ),
@@ -324,6 +338,27 @@ class _DatePickerBarState extends State<DatePickerBar> {
             ),
           ),
         ],
+      ),
+    );
+  }
+}
+
+/// Kleiner Cyan-Punkt unterhalb des aktuellen Monats bzw. Jahres.
+/// Ist [visible] false, bleibt der Platz reserviert, damit alle Einträge auf gleicher Höhe stehen.
+class _CurrentPeriodDot extends StatelessWidget {
+  final bool visible;
+
+  const _CurrentPeriodDot({required this.visible});
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      width: 5.0,
+      height: 5.0,
+      margin: const EdgeInsets.only(top: 3.0),
+      decoration: BoxDecoration(
+        shape: BoxShape.circle,
+        color: visible ? Colors.cyanAccent : Colors.transparent,
       ),
     );
   }
