@@ -7,6 +7,8 @@ import '../../data/models/booking.dart';
 /// in der Jahresansicht der Buchungsliste. So verfälschen Monate ohne Buchungen den
 /// Durchschnitt nicht, z. B. wenn die App erst im Laufe des Jahres genutzt wird.
 /// Überträge zählen nicht mit, weil sie weder Einnahmen noch Ausgaben sind.
+/// Das Jahr wir mit 100 multiplitiziert und mit den Monaten addiert,
+/// damit die Monate eindeutig sind und nicht doppelt gezählt werden.
 /// Gibt mindestens 1 zurück, damit nie durch 0 geteilt wird.
 int countMonthsWithBookings(List<Booking> bookings) {
   final Set<int> monthsWithBookings = {
