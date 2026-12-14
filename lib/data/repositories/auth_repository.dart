@@ -1,5 +1,6 @@
 import 'package:supabase_flutter/supabase_flutter.dart';
 
+import '../../core/consts/deep_link_consts.dart';
 import '../enums/auth_error_type.dart';
 
 /// Fehler, den das [AuthRepository] wirft.
@@ -19,7 +20,6 @@ class AuthRepositoryException implements Exception {
 
 class AuthRepository {
   static const String _oAuthRedirectUrl = 'io.supabase.flutter://login-callback/';
-  static const String _passwordResetRedirectUrl = 'haushaltsbuch://password-reset-callback';
 
   GoTrueClient get _auth => Supabase.instance.client.auth;
 
@@ -53,7 +53,7 @@ class AuthRepository {
   }
 
   Future<void> sendPasswordResetEmail(String email) async {
-    await _guard(() => _auth.resetPasswordForEmail(email, redirectTo: _passwordResetRedirectUrl));
+    await _guard(() => _auth.resetPasswordForEmail(email, redirectTo: passwordResetRedirectUrl));
   }
 
   Future<T> _guard<T>(Future<T> Function() request) async {

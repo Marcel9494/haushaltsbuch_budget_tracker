@@ -18,12 +18,20 @@ class CategoryStats extends StatefulWidget {
   final List<Booking> bookings;
   final DateTime currentSelectedDate;
   final PeriodOfTimeType currentPeriodOfTimeType;
+  final BookingType selectedBookingType;
+  final ValueChanged<BookingType>? onBookingTypeChanged;
+  final String selectedAmountType;
+  final ValueChanged<String>? onAmountTypeChanged;
 
   const CategoryStats({
     super.key,
     required this.bookings,
     required this.currentSelectedDate,
     required this.currentPeriodOfTimeType,
+    this.selectedBookingType = BookingType.expense,
+    this.onBookingTypeChanged,
+    this.selectedAmountType = 'overall',
+    this.onAmountTypeChanged,
   });
 
   @override
@@ -34,8 +42,8 @@ class _CategoryStatsState extends State<CategoryStats> with TickerProviderStateM
   final BookingRepository _bookingRepository = BookingRepository();
   List<BookingCategoryStats> _bookingCategoryStats = [];
   List<AmountTypeStats> _amountTypeStats = [];
-  BookingType _selectedBookingType = BookingType.expense;
-  String _selectedAmountType = 'overall';
+  late BookingType _selectedBookingType;
+  late String _selectedAmountType;
   final List<Color> _pieCategoryColors = [
     Colors.cyanAccent.shade700,
     Colors.blueAccent,
@@ -53,6 +61,8 @@ class _CategoryStatsState extends State<CategoryStats> with TickerProviderStateM
   @override
   void initState() {
     super.initState();
+    _selectedBookingType = widget.selectedBookingType;
+    _selectedAmountType = widget.selectedAmountType;
     setBookingCategoryState();
   }
 
@@ -96,6 +106,8 @@ class _CategoryStatsState extends State<CategoryStats> with TickerProviderStateM
                       _selectedAmountType = 'overall';
                     });
                     setBookingCategoryState();
+                    widget.onBookingTypeChanged?.call(_selectedBookingType);
+                    widget.onAmountTypeChanged?.call(_selectedAmountType);
                   },
                   showSelectedIcon: false,
                   style: ButtonStyle(
@@ -128,6 +140,7 @@ class _CategoryStatsState extends State<CategoryStats> with TickerProviderStateM
                     _selectedAmountType = stats.name;
                   });
                   setBookingCategoryState();
+                  widget.onAmountTypeChanged?.call(_selectedAmountType);
                 },
               ),
           ],

@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 
+import '../../data/enums/period_of_time_type.dart';
 import '../../data/enums/repetition_type.dart';
 
 // Beispielausgabe: "1 Jahr, 2 Monate, 3 Wochen, 4 Tage\n(438 Tage)"
@@ -103,6 +104,21 @@ List<String> getAllShortMonthNames(String locale) {
     date = DateTime(date.year, date.month + 1, 1);
   }
   return shortMonthNames;
+}
+
+// Prüft, ob der Monat (Index 0 = Januar … 11 = Dezember) im ausgewählten Jahr der aktuelle Monat ist.
+bool isCurrentMonth(int selectedYear, int monthIndex) {
+  final DateTime now = DateTime.now();
+  return selectedYear == now.year && monthIndex == now.month - 1;
+}
+
+// Prüft, ob das Datum im aktuellen Monat (monatliche Ansicht) bzw. im aktuellen Jahr (jährliche Ansicht) liegt.
+bool isCurrentPeriod(DateTime date, PeriodOfTimeType periodOfTimeType) {
+  final DateTime now = DateTime.now();
+  if (periodOfTimeType == PeriodOfTimeType.yearly) {
+    return date.year == now.year;
+  }
+  return date.year == now.year && date.month == now.month;
 }
 
 DateTime tryParseSelectedDate(String date) {

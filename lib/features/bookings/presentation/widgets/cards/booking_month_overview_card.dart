@@ -9,12 +9,14 @@ class BookingMonthOverviewCard extends StatefulWidget {
   final List<Booking> monthlyBookings;
   final String currentMonth;
   final int index;
+  final bool isCurrentMonth;
 
   const BookingMonthOverviewCard({
     super.key,
     required this.monthlyBookings,
     required this.currentMonth,
     required this.index,
+    this.isCurrentMonth = false,
   });
 
   @override
@@ -61,7 +63,11 @@ class _BookingMonthOverviewCardState extends State<BookingMonthOverviewCard> {
                           child: Text(
                             widget.currentMonth,
                             overflow: TextOverflow.ellipsis,
-                            style: TextStyle(fontWeight: FontWeight.bold, fontSize: 16.0),
+                            style: TextStyle(
+                              fontWeight: FontWeight.bold,
+                              fontSize: 16.0,
+                              color: widget.isCurrentMonth ? Colors.cyanAccent : null,
+                            ),
                           ),
                         ),
                       ],

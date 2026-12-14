@@ -24,6 +24,7 @@ import '../../../../blocs/category/category_bloc.dart';
 import '../../../../blocs/goal/goal_bloc.dart';
 import '../../../../blocs/goal/goal_event.dart';
 import '../../../../core/utils/app_review_service.dart';
+import '../../../../data/enums/booking_type.dart';
 import '../../../../data/enums/period_of_time_type.dart';
 import '../../../../data/repositories/account_repository.dart';
 import '../../../../data/repositories/budget_repository.dart';
@@ -60,6 +61,8 @@ class _HomePageState extends State<HomePage> {
   bool _categoryTileExpanded = false;
   bool _generalOverviewTileExpanded = false;
   bool _periodOverviewTileExpanded = false;
+  BookingType _categoryBookingType = BookingType.expense;
+  String _categoryAmountType = 'overall';
   DateTime _currentSelectedDate = DateTime.now();
   late PeriodOfTimeType _currentPeriodOfTime = PeriodOfTimeType.monthly;
   int _selectedPageIndex = 0;
@@ -132,6 +135,16 @@ class _HomePageState extends State<HomePage> {
     });
   }
 
+  // Kein setState: Die Auswahl wird nur gemerkt, damit sie beim nächsten Monats- / Jahreswechsel
+  // erhalten bleibt. CategoryStats verwaltet die aktuelle Anzeige selbst.
+  void onCategoryBookingTypeChanged(BookingType bookingType) {
+    _categoryBookingType = bookingType;
+  }
+
+  void onCategoryAmountTypeChanged(String amountType) {
+    _categoryAmountType = amountType;
+  }
+
   void onShowBookingChartChanged(bool showBookingChart) {
     setState(() {
       _showBookingChart = showBookingChart;
@@ -180,6 +193,14 @@ class _HomePageState extends State<HomePage> {
           periodOverviewTileExpanded: _periodOverviewTileExpanded,
           onPeriodOverviewTileExpandedChanged: (expanded) {
             onPeriodOverviewTileExpandedChanged(expanded);
+          },
+          selectedCategoryBookingType: _categoryBookingType,
+          onCategoryBookingTypeChanged: (bookingType) {
+            onCategoryBookingTypeChanged(bookingType);
+          },
+          selectedCategoryAmountType: _categoryAmountType,
+          onCategoryAmountTypeChanged: (amountType) {
+            onCategoryAmountTypeChanged(amountType);
           },
         ),
         BookingListPage(
