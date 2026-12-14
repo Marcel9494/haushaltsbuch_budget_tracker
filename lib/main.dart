@@ -44,6 +44,7 @@ import 'core/page_arguments/update_category_page_arguments.dart';
 import 'core/page_arguments/update_goal_page_arguments.dart';
 import 'core/utils/app_flushbar.dart';
 import 'core/utils/currency_helper.dart';
+import 'core/utils/deep_link_helper.dart';
 import 'data/models/user.dart';
 import 'data/repositories/account_repository.dart';
 import 'data/repositories/auth_repository.dart';
@@ -63,6 +64,7 @@ import 'features/auth/presentation/pages/authentication_gate_page.dart';
 import 'features/auth/presentation/pages/login_page.dart';
 import 'features/auth/presentation/pages/register_page.dart';
 import 'features/auth/presentation/pages/reset_password_page.dart';
+import 'features/auth/presentation/widgets/dialogs/show_password_reset_link_expired_dialog.dart';
 import 'features/bookings/presentation/pages/create_booking_page.dart';
 import 'features/bookings/presentation/pages/update_booking_page.dart';
 import 'features/budgets/presentation/pages/create_budget_page.dart';
@@ -257,12 +259,18 @@ void main() async {
       }
     },
     onError: (error) async {
+      // Supabase meldet einen abgelaufenen oder ungültigen Link nur über den Fehlercode otp_expired.
+      // Über den zuletzt geöffneten Deep Link wird erkannt, ob der Fehler vom Passwort-Reset stammt.
+      final bool isPasswordResetLinkExpired =
+          error is AuthException && error.statusCode == 'otp_expired' && await DeepLinkHelper.isLatestLinkPasswordReset();
       final context = navigatorKey.currentContext;
       if (context == null) {
         return;
       }
       final t = AppLocalizations.of(context);
-      if (error is AuthException && error.statusCode == 'identity_already_exists') {
+      if (isPasswordResetLinkExpired) {
+        await showPasswordResetLinkExpiredDialog(context);
+      } else if (error is AuthException && error.statusCode == 'identity_already_exists') {
         AppFlushbar.show(
           context,
           message: t.translate('google_identity_already_exists_error'),
