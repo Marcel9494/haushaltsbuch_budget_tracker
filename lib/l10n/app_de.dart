@@ -535,4 +535,6 @@ const Map<String, String> de = {
   'data_import_overwrites_existing_balance': 'Vorhandenes Konto, Kontostand wird ersetzt',
   'data_import_previous_balance': 'bisher',
   'data_import_not_available_error': 'Der Moneybook Import ist für dein Konto nicht freigeschaltet.',
+  'settings_homepage': 'Homepage besuchen',
+  'settings_homepage_open_error': 'Die Homepage konnte nicht geöffnet werden. Bitte überprüfe deine Internetverbindung und versuche es erneut.',
 };
