@@ -531,4 +531,6 @@ const Map<String, String> en = {
   'data_import_overwrites_existing_balance': 'Existing account, balance will be replaced',
   'data_import_previous_balance': 'previously',
   'data_import_not_available_error': 'The Moneybook import is not enabled for your account.',
+  'settings_homepage': 'Visit homepage',
+  'settings_homepage_open_error': 'Could not open the homepage. Please check your internet connection and try again.',
 };

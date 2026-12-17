@@ -24,6 +24,7 @@ import '../../../../core/utils/currency_helper.dart';
 import '../../../../core/utils/dialogs/exchange_rate_dialog.dart';
 import '../../../../core/utils/exchange_rate_service.dart';
 import '../../../../core/utils/feature_access_helper.dart';
+import '../../../../core/utils/homepage_helper.dart';
 import '../../../../core/utils/legal_helper.dart';
 import '../../../../data/repositories/account_repository.dart';
 import '../../../../data/repositories/booking_repository.dart';
@@ -211,6 +212,11 @@ class _SettingsPageState extends State<SettingsPage> {
                           onTap: () {
                             Navigator.pushNamed(context, aboveRoute);
                           },
+                        ),
+                        SettingsCard(
+                          leading: Icon(Icons.language_rounded),
+                          title: t.translate('settings_homepage'),
+                          onTap: () => openHomepage(context),
                         ),
                         SettingsCard(
                           leading: Icon(Icons.feedback_rounded),
